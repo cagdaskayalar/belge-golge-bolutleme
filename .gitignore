@@ -1,0 +1,16 @@
+# Quarto & Jupyter build artifacts
+.quarto/
+*_files/
+*.quarto_ipynb
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+
+# Local working notes (not part of published artifact)
+summary.md
+literatur_taramasi.md
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

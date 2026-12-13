@@ -1,0 +1,1103 @@
+---
+title: "Telefonla Çekilen Basılı Metin Görüntülerinde Gölgenin Otsu Eşiklemeye Etkisi ve Aydınlatma Düzeltmesinin Rolü: Kontrollü Bir Karşılaştırma"
+lang: tr
+bibliography: references.bib
+keywords:
+  - Metin bölütleme
+  - Belge binarizasyonu
+  - Gölge
+  - Aydınlatma düzeltmesi
+  - Otsu eşikleme
+  - Yerel eşikleme
+  - Sauvola
+  - Morfolojik kapanma
+  - Akıllı telefon
+  - OCR
+format:
+  typst:
+    papersize: a4
+    margin:
+      x: 2.5cm
+      y: 2.5cm
+    mainfont: "Times New Roman"
+    fontsize: 11pt
+    section-numbering: 1.1.a
+    toc: false
+    citeproc: true
+    include-in-header:
+      - text: |
+          #show table: set text(size: 8.9pt, hyphenate: false)
+          #show table: set par(justify: false, leading: 0.50em)
+          #set table(inset: (x: 4.5pt, y: 3.3pt))
+          #show table.cell.where(y: 0): set text(weight: "bold")
+          #show outline.entry: set text(size: 9.6pt)
+          #show outline: set par(leading: 0.56em, justify: false)
+          #set math.equation(numbering: "(1)")
+          #show math.equation.where(block: true): set block(spacing: 0.72em)
+          #show smartquote.where(double: false): "\u{2019}"
+execute:
+  echo: false
+  warning: false
+  message: false
+jupyter: python3
+---
+
+```{=typst}
+#set document(author: ("Mehmet Çağdaş Kayalarlıoğulları", "Furkan Akbaş"))
+#align(center)[
+  #v(-0.3em)
+  #grid(
+    columns: (1fr, 1fr),
+    column-gutter: 1.5em,
+    align: center,
+    [Mehmet Çağdaş Kayalarlıoğulları#super[\*] \ #text(size: 10pt)[cagdaskaya\@hotmail.com]],
+    [Furkan Akbaş \ #text(size: 10pt)[furkan\@fixurelabs.dev]],
+  )
+  #v(0.50em)
+  #text(size: 10.5pt)[İzmir Kâtip Çelebi Üniversitesi, Yazılım Mühendisliği] \
+  #v(0.18em)
+  #text(size: 9.2pt)[#super[\*]Sorumlu yazar (E-posta: cagdaskaya\@hotmail.com)]
+  #v(0.55em)
+]
+
+#block(inset: (x: 1.4em, top: 0.14em, bottom: 0.20em))[
+  #set text(size: 9.4pt, lang: "tr")
+  #set par(leading: 0.50em, justify: true)
+  #text(weight: "semibold")[Özet] #h(0.8em)
+  *Amaç:* Akıllı telefonla çekilen basılı belge görüntülerinde gölgenin küresel Otsu eşiklemesine etkisini ve eşikleme öncesi aydınlatma düzeltmesinin piksel bölütleme ile optik karakter tanıma (OCR) başarımına katkısını nicel olarak incelemek. *Yöntem:* 10 özgün basılı A4 sayfası dengeli ışık, düşük ışıklı yumuşak gradyan gölge ve belirgin yarı-sayfa gölgesi altında çekilerek 30 görüntülük kontrollü veri seti oluşturulmuştur. Hizalanmış görüntülerde küresel Otsu, toplamsal yerel ortalama, Sauvola, Gauss ve morfolojik kapanma destekli Otsu yöntemleri; ilk iki geliştirme sayfasında sabitlenen parametrelerle kalan sekiz değerlendirme sayfasında (24 görüntü) sabit kesitlerde F1 ve kırpılmış tam metin gövdesinde sözlüksüz Tesseract 5.4.0 karakter hata oranı (CER) üzerinden karşılaştırılmıştır. *Bulgular:* Küresel Otsu’nun ortalama F1 puanı dengeli ışıkta 0,918, yumuşak gölgede 0,493 ve belirgin gölgede 0,338’dir. Gauss aydınlatma düzeltmesiyle F1 sırasıyla 0,991, 0,932 ve 0,905’e yükselmiş (8/8 sayfa; keşfedici düzeltilmemiş Wilcoxon p = 0,0078), belirgin gölgede Kesinlik 0,213’ten 0,975’e çıkmıştır. Tam sayfa OCR’da Otsu’nun CER değeri yumuşak gölgede %59,45 ve belirgin gölgede %46,00 iken Gauss düzeltmesiyle %2,18 ve %2,09’a (yerel ortalamayla %2,26 ve %1,52’ye) inmiştir. *Sonuç:* Basit bir aydınlatma düzeltmesi gölge altında hem Otsu bölütleme başarımını hem de bağımsız tam sayfa OCR doğruluğunu belirgin biçimde artırmaktadır; ancak tek eşikle sınırlı kalma zorunluluğu yoksa toplamsal yerel ortalama gölge altında eşdeğer veya daha iyi sonuç vermekte ve çok daha hızlı çalışmaktadır.
+
+  #v(0.22em)
+  #text(weight: "semibold")[Anahtar Kelimeler:] Metin bölütleme, belge binarizasyonu, gölge, aydınlatma düzeltmesi, Otsu eşikleme, yerel eşikleme, Sauvola, morfolojik kapanma, akıllı telefon, OCR.
+]
+
+#block(inset: (x: 1.4em, top: 0.35em, bottom: 0.20em))[
+  #set text(size: 9.4pt, lang: "en")
+  #set par(leading: 0.50em, justify: true)
+  #align(center)[
+    #text(size: 10.8pt, weight: "bold")[Effect of Cast Shadows on Otsu Thresholding and the Role of Illumination Correction in Smartphone-Captured Printed Text Images: A Controlled Comparison]
+  ]
+  #v(0.35em)
+  #text(weight: "semibold")[Abstract] #h(0.8em)
+  *Purpose:* To quantitatively evaluate the impact of cast shadows on global Otsu thresholding in smartphone-captured printed documents and the contribution of illumination correction to both pixel-level segmentation and optical character recognition (OCR). *Method:* Ten printed A4 pages were photographed under balanced light, low-light soft gradient shadow, and sharp half-page shadow (30 images). On aligned images, global Otsu, additive local mean, Sauvola, and Otsu preceded by Gaussian or morphological-closing illumination correction were tuned on two development pages and evaluated on eight test pages (24 images) via ROI-level F1 and full-body dictionary-disabled Tesseract 5.4.0 Character Error Rate (CER). *Results:* Global Otsu achieved mean F1 of 0.918 (balanced), 0.493 (soft shadow), and 0.338 (sharp shadow). Gaussian illumination correction raised F1 to 0.991, 0.932, and 0.905 (all 8/8 pages; exploratory unadjusted Wilcoxon p = 0.0078) and sharp-shadow Precision from 0.213 to 0.975. On full-body OCR, Otsu CER dropped from 59.45% (soft) and 46.00% (sharp) to 2.18% and 2.09% with Gaussian correction (2.26% and 1.52% with local mean). *Conclusion:* Simple illumination correction markedly improves both global Otsu segmentation and independent full-page OCR accuracy under shadows; however, when a single global threshold is not required, additive local mean delivers equivalent or better results under shadows while running substantially faster.
+
+  #v(0.22em)
+  #text(weight: "semibold")[Keywords:] Text segmentation, document binarization, shadow, illumination correction, Otsu thresholding, local thresholding, Sauvola, morphological closing, smartphone, OCR.
+]
+
+#pagebreak()
+
+#outline(
+  title: [Tablolar Listesi],
+  target: figure.where(kind: "quarto-float-tbl"),
+)
+
+#v(0.9em)
+
+#outline(
+  title: [Şekiller Listesi],
+  target: figure.where(kind: "quarto-float-fig"),
+)
+
+#v(0.9em)
+```
+
+# Giriş
+
+Akıllı telefon kameralarının yüksek çözünürlüğe ve yaygın erişilebilirliğe ulaşmasıyla birlikte kitap sayfaları, ders notları, makbuzlar ve basılı formlar geleneksel masaüstü tarayıcılar yerine giderek daha fazla mobil cihazlarla sayısallaştırılmaktadır. Bu görüntülerden aranabilir metin üretmek, arşivleme yapmak veya optik karakter tanıma (*Optical Character Recognition*, OCR) sistemlerine temiz girdi sağlamak için ilk ve kritik adım, harf piksellerini (ön plan) kâğıt yüzeyinden (arka plan) ayıran metin bölütlemedir (*binarizasyon*).
+
+Masaüstü tarayıcılarda aydınlatma sayfa boyunca neredeyse sabit olduğundan tek bir küresel eşik çoğu zaman yeterli sonuç vermektedir. Telefonla elde edilen belge fotoğraflarında ise ortam ışığının yönü, fotoğrafı çeken kişinin eli veya telefonun gövdesi nedeniyle sayfa üzerinde belirgin aydınlatma eşitsizlikleri oluşabilmektedir. Örneğin bir sayfanın yarısına gölge düştüğünde gölgedeki beyaz kâğıt piksellerinin gri düzeyi azalarak aydınlık taraftaki siyah harflerin gri düzeyine yaklaşmakta, hatta bu düzeyin altına inebilmektedir. Böyle bir görüntüye tüm sayfa için tek bir eşik uygulandığında ya gölgeli kâğıt bölgesinin tamamı yanlışlıkla harf olarak işaretlenmekte ya da eşik düşürüldüğünde aydınlık bölgedeki ince harf vuruşları silinmektedir.
+
+Bu çalışmanın amacı, akıllı telefonla çekilen basılı metin görüntülerinde gölgenin küresel Otsu eşiklemesinin başarımını nasıl etkilediğini ve eşikleme öncesi aydınlatma düzeltmesinin bu etkiyi hem piksel bölütleme hem de bağımsız tam sayfa OCR doğruluğu açısından ne ölçüde giderdiğini farklı gölge profilleri ve tipografik özellikler altında kontrollü biçimde ölçmektir. Araştırma sorusu şudur: *Eşiklemeden önce basılı sayfadaki yavaş aydınlatma değişimini büyük ölçekli bir arka plan tahminiyle kestirip bölme yoluyla düzeltmek, gölgeli bölgelerdeki harflerin küresel Otsu eşikleme ile ayrılma başarımını ve tam sayfa OCR doğruluğunu artırır mı; bu yaklaşım yerel uyarlamalı eşikleme yöntemlerine göre nasıl konumlanır?*
+
+Çalışmanın katkıları şunlardır: (i) aynı 10 özgün basılı sayfanın üç ışık koşulunda çekildiği, alt-piksel doğrulukla hizalanmış ve piksel düzeyinde referans maskeli 30 görüntülük kontrollü bir veri seti; (ii) geliştirme ve değerlendirme sayfalarının ayrıldığı, veri sızıntısının önlendiği ve eşleştirilmiş keşfedici istatistiksel analizlerle desteklenen bir değerlendirme protokolü; (iii) Gauss ve morfolojik kapanma tabanlı aydınlatma düzeltmesinin küresel Otsu ile yerel eşikleme yöntemlerine (toplamsal yerel ortalama ve Sauvola) kıyasla yararının ve sınırlarının hem piksel düzeyinde hem de özgün basılı metin üzerinden bağımsız tam sayfa OCR (CER/WER) ölçütleriyle nicel analizi. Aydınlatma düzeltmesi tekniğinin kendisi yeni değildir; çalışmanın katkısı yöntemin aynı sayfalar üzerinde kontrollü ve tekrarlanabilir karşılaştırmalı değerlendirmesidir.
+
+# Literatür Taraması
+
+Belge görüntülerinde metni arka plandan ayırma (binarizasyon) problemi literatürde genel olarak küresel eşikleme, yerel eşikleme ve ön işlem tabanlı aydınlatma düzeltmesi başlıkları altında ele alınmaktadır [@gonzalez2018]. Küresel eşiklemede en yaygın yöntemlerden biri olan Otsu eşikleme, sınıflar arası varyansı en büyükleyen tek bir eşik değeri belirler [@otsu1979]; ancak aydınlatma sayfa boyunca düzgün olmadığında tek bir eşik yetersiz kalabilmektedir.
+
+Bu sınırlamayı aşmak amacıyla her piksel için komşuluk istatistiklerine dayanan yerel uyarlamalı eşikleme yöntemleri geliştirilmiştir [@niblack1986; @sauvola2000; @wolf2004; @bradley2007]. Niblack ve Sauvola yerel ortalama ile standart sapmayı kullanırken [@niblack1986; @sauvola2000], Wolf ve Jolion düşük kontrastlı metinlerde yerel kontrastı küresel en küçük yoğunlukla normalize eden bir varyant önermiştir [@wolf2004]; Bradley ve Roth ise integral görüntü aracılığıyla yerel ortalamaya göre yüzdelik eşikleme sunmuştur [@bradley2007]. Bununla birlikte yerel eşikleme yöntemleri pencere boyutu ve duyarlılık katsayısı gibi hiperparametrelere bağlıdır ve homojen arka planlarda gürültü üretebilmektedir. Eşikleme tekniklerini kapsamlı biçimde sınıflandıran @sezgin2004, belge görüntülerinde hatalı eşik seçiminin karakter kırılmalarına ve birleşmelere yol açtığını, tek bir yöntemin tüm görüntü koşullarında evrensel üstünlük sağlamadığını ortaya koymuştur. Belge binarizasyon yöntemlerinin ortak ölçütlerle (F1, PSNR ve uzaklık ters orantılı bozulma — DRD) değerlendirilmesi açısından DIBCO (*Document Image Binarization Contest*) yarışma serisi alanın temel kıyaslama zeminini oluşturmuştur [@lu2004; @gatos2009; @pratikakis2019].
+
+Düzensiz aydınlatma ve gölge etkisini doğrudan eşikleme aşamasına bırakmak yerine ön işlem olarak modelleyen yaklaşımlar da yaygın biçimde incelenmiştir. @gatos2006, bozulmuş ve gölgeli belge görüntülerinde Wiener süzgeciyle gürültü giderme, kaba ön plan ayrımı ve arka plan yüzeyi tahminini birleştiren çok aşamalı bir uyarlamalı binarizasyon çerçevesi önermiştir. Benzer biçimde @lu2010, yinelemeli polinom yumuşatma ile belgenin arka plan yüzeyini tahmin ederek aydınlatma değişimlerini telafi etmiş ve ardından harf kenarı bilgisiyle bölütleme gerçekleştirmiştir. Kamera çekimi belgelerdeki keskin sınırlı gölgelere yönelik çalışmalarda @bako2017 yerel ve küresel arka plan yoğunluklarının oranından bir gölge haritası üreterek aydınlatmayı normalize etmiş, ancak sert gölge sınırlarında sınırlı kalıntıların oluşabildiğini belirtmiştir. @jung2019 difüzyon temelli su doldurma (*water-filling*) yaklaşımıyla verimli bir gölge giderme yöntemi sunmuştur. Son yıllarda derin öğrenme tabanlı yaklaşımlar hem uçtan uca belge binarizasyonunda —örneğin seçici oto-kodlayıcılar [@calvo2019] ve koşullu üretken çekişmeli ağlar [DE-GAN, @souibgui2022]— hem de dikkat tabanlı karanlık aydınlatma düzeltme ağlarında [DICNet, @gao2025] yüksek başarımlar elde etmektedir.
+
+Gauss veya morfolojik süzgeçle arka plan tahmini ve bölme normalizasyonu (düz alan / *flat-field* düzeltmesi) görüntü işlemede iyi bilinen klasik tekniklerdir [@gonzalez2018]. Bu çalışmanın odak noktası yeni bir algoritma önermek değil; bu basit ön işleme yaklaşımlarının küresel Otsu başarımını farklı gölge profilleri ve tipografik özellikler altında yerel uyarlamalı eşikleme yöntemlerine (toplamsal yerel ortalama ve Sauvola) kıyasla ne ölçüde iyileştirdiğini ve nerede sınırlandığını aynı basılı sayfalar üzerinde kontrollü biçimde ölçmektir.
+
+# Materyal ve Yöntem
+
+## Veri Seti ve Çekim Protokolü
+
+Deneylerde kullanılmak üzere farklı tipografik zorluk düzeylerini temsil eden 10 özgün A4 basılı metin sayfası (S01–S10) hazırlanmıştır. Her sayfa standart *Lorem ipsum* metninden oluşmakta olup yazı tipi (Serif / Sans-Serif), punto büyüklüğü (9–15 pt), satır ve harf aralığı (sıkışık, orta-sıkışık, normal, geniş) ile kalın/italik vurgu bakımından sistematik olarak çeşitlendirilmiştir (@tbl-veriseti). Sayfalar **Epson L3550** yazıcıda düz beyaz A4 kâğıda (210 × 297 mm), **Standart** baskı kalitesinde, **Griölçek** (yalnızca siyah mürekkep), tek taraflı ve **%100 gerçek ölçek** ayarlarıyla basılmıştır. Çekim sırasında kâğıt arkasından gelebilecek yansımaları önlemek için sayfaların altına boş beyaz A4 kâğıt katmanı yerleştirilmiştir.
+
+| Sayfa Kodu | Yazı Tipi | Punto | Satır / Harf Aralığı | Özellik / Deneydeki Rolü |
+|:----------:|:----------|:-----:|:---------------------|:-------------------------|
+| S01 | Serif (Times New Roman) | 12 pt | Normal | Temel referans (geliştirme seti) |
+| S02 | Serif (Times New Roman) | 9 pt | Normal | Küçük punto / ince harf (geliştirme seti) |
+| S03 | Serif (Times New Roman) | 15 pt | Normal | Büyük punto testi |
+| S04 | Serif (Times New Roman) | 11 pt | Sıkışık | Dar satır ve harf aralığı |
+| S05 | Serif (Times New Roman) | 12 pt | Geniş | Düşük harf oranı (yüksek arka plan) |
+| S06 | Sans-Serif (Arial) | 11 pt | Normal | Eşit çizgi kalınlığı |
+| S07 | Sans-Serif (Arial) | 9,5 pt | Sıkışık | Küçük ve yoğun metin |
+| S08 | Serif (Georgia, İtalik) | 11 pt | Normal | İnce eğik vuruş testi |
+| S09 | Serif (Cambria, Başlıklı) | 11 pt | Orta-sıkışık | Kalın/normal karma çizgi kalınlığı |
+| S10 | Karma | 9–14 pt | Karma | Çok boyutlu metin sayfası |
+
+: Deneylerde kullanılan 10 basılı deney sayfasının yapısal özellikleri. {#tbl-veriseti tbl-colwidths="[9, 30, 10, 16, 35]"}
+
+Görüntüler **iPhone 11** akıllı telefon kamerasıyla (3024 × 4032 piksel, 12 MP, diyafram *f*/1,8, flaş kapalı), sayfaya dik ve sabit bir düzenekte çekilmiştir. Kadraj basılı metin gövdesini, üstteki sayfa kimlik şeridini ve dış kenar boşluklarının bir kısmını kapsayacak biçimde konumlandırılmış, gölge oluşturan nesne ise kadraj dışında tutulmuştur; üst şerit ve dış boşluklar hizalama sonrasında kırpılmıştır (Bölüm 3.2). Gerçekçi mobil belge çekimini yansıtmak amacıyla kamera otomatik pozlama (EXIF `ExposureMode = 0`, otomatik) ve otomatik beyaz dengesi (EXIF `WhiteBalance = 0`, otomatik) varsayılan ayarlarında bırakılmıştır. Her bir sayfa aşağıdaki üç aydınlatma koşulunda çekilerek toplam $10 \times 3 = 30$ görüntülük veri seti oluşturulmuştur:
+
+1. **Dengeli Işık:** Sayfanın tamamının yüksek ve göreli olarak tekdüze iç mekân aydınlatması altında çekildiği referans koşulu (EXIF: ISO 50–64, enstantane 1/100 s).
+2. **Yumuşak / Gradyan Gölge (Düşük Işık):** Fiziksel ortam ışığının belirgin biçimde azaltıldığı ve sayfa boyunca sol kenardan sağa doğru yumuşak ancak göreli oranı yüksek bir aydınlatma gradyanının oluştuğu düşük ışıklı gölge koşulu (EXIF: ISO 800–1000, enstantane 1/17–1/20 s; kameranın ISO değerini dengeli ışığa göre 12,5–20 kat artırması ve pozlama süresini yaklaşık 5–6 kat uzatması bu koşulun yapay düşük pozlama değil gerçekten karanlık fiziksel aydınlatma olduğunu göstermektedir).
+3. **Belirgin Yarı-Sayfa Gölgesi:** Sayfanın yaklaşık bir yarısının doğrudan aydınlıkta, diğer yarısının ise koyu ve keskin sınırlı gölgede kaldığı yüksek kontrastlı gölge koşulu (EXIF: ISO 80–125, enstantane 1/50 s).
+
+Mesajlaşma uygulamalarının yol açabileceği ek yeniden sıkıştırmayı önlemek amacıyla görüntüler cihazdan özgün HEIC dosyaları olarak doğrudan bilgisayara aktarılmıştır. HEIC kayıplı bir biçim olduğundan, görüntü işleme hattıyla tam uyumluluk sağlamak üzere tüm 30 fotoğraf özgün çözünürlükleri korunarak yüksek kaliteli (Q95) JPEG biçimine dönüştürülmüştür; bu dönüşüm küçük bir ikincil sıkıştırma kaybı getirebilir. Her görüntünün orta metin gövdesi üzerinde büyük ölçekli Gauss süzgeciyle tahmin edilen arka plan (AP) parlaklık istatistikleri @tbl-isik-ozet’de özetlenmiş, 30 görüntünün bireysel ölçümleri Ek bölümündeki @tbl-ek-veriseti’de verilmiştir. Aynı deney sayfasının (S01) üç aydınlatma koşulundaki kırpılmış görüntüleri, sabit inceleme kesiti (ROI) konumu ve referans maske bindirmesi @fig-ornek-veriseti’de gösterilmiştir. Dengeli ışık ile yumuşak gölgenin mutlak AP farkları birbirine yakın görünse de (74,6 ve 76,0), düşük parlaklık düzeyi nedeniyle yumuşak gölgede göreli AP oranı (En Yüksek AP / En Düşük AP = 2,56) dengeli ışıktakinden (1,54) çok daha yüksektir; belirgin gölgede bu oran 4,67’ye ulaşmaktadır.
+
+```{python}
+#| label: tbl-isik-ozet
+#| tbl-cap: "Oluşturulan 30 görüntülük veri setinde üç ışık koşuluna ait orta metin gövdesi ortalama gri düzey ve arka plan (AP) parlaklık istatistikleri (ortalama ± SS, n − 1)."
+#| tbl-colwidths: [25, 5, 14, 14, 14, 14, 14]
+#| output: asis
+
+import pandas as pd
+
+manifest = pd.read_csv("data/dataset_manifest.csv")
+etiketler = {
+    "dengeli": "Dengeli Işık",
+    "hafif": "Yumuşak Gölge (Düşük Işık)",
+    "belirgin": "Belirgin Yarı-Sayfa Gölgesi",
+}
+sirali = ["dengeli", "hafif", "belirgin"]
+
+print("| Işık Koşulu | n | Ort. Gri | En Düşük AP | En Yüksek AP | AP Farkı | AP Oranı |")
+print("|:------------|:-:|:--------:|:-----------:|:------------:|:--------:|:--------:|")
+def tr(x, d=1):
+    return f"{x:.{d}f}".replace(".", ",")
+
+for kod in sirali:
+    sub = manifest[manifest["condition"] == kod]
+    n = len(sub)
+    oran = sub["bg_max"] / sub["bg_min"]
+    m_g = f"{tr(sub['mean_gray'].mean())} ± {tr(sub['mean_gray'].std(ddof=1))}"
+    b_min = f"{tr(sub['bg_min'].mean())} ± {tr(sub['bg_min'].std(ddof=1))}"
+    b_max = f"{tr(sub['bg_max'].mean())} ± {tr(sub['bg_max'].std(ddof=1))}"
+    b_rng = f"{tr(sub['bg_range'].mean())} ± {tr(sub['bg_range'].std(ddof=1))}"
+    b_rat = f"{tr(oran.mean(), 2)} ± {tr(oran.std(ddof=1), 2)}"
+    print(f"| {etiketler[kod]} | {n} | {m_g} | {b_min} | {b_max} | {b_rng} | {b_rat} |")
+```
+
+```{python}
+#| label: fig-ornek-veriseti
+#| fig-cap: "Veri setindeki S01 deney sayfasının üç aydınlatma koşulundaki hizalanıp kırpılmış görüntüleri (kesikli çerçeve sabit inceleme kesitini, ROI göstermektedir) ile (d) dengeli ışık ROI kesiti üzerinde yarı saydam kırmızı referans maske bindirmesi."
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+
+plt.rcParams.update({
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "DejaVu Serif"],
+    "font.size": 9.2,
+    "figure.dpi": 220,
+})
+
+rois_ex = pd.read_csv("data/roi_boxes.csv").set_index("page_id")
+r1 = rois_ex.loc["S01"]
+x1, y1, x2, y2 = int(r1["x1"]), int(r1["y1"]), int(r1["x2"]), int(r1["y2"])
+
+g_den = cv2.imread("data/aligned/s01_dengeli.jpg", cv2.IMREAD_GRAYSCALE)
+g_haf = cv2.imread("data/aligned/s01_hafif.jpg", cv2.IMREAD_GRAYSCALE)
+g_bel = cv2.imread("data/aligned/s01_belirgin.jpg", cv2.IMREAD_GRAYSCALE)
+m_s01 = cv2.imread("data/masks/s01_mask.png", cv2.IMREAD_GRAYSCALE)
+
+# ROI üzerinde yarı saydam kırmızı referans maske bindirmesi
+roi_crop = g_den[y1:y2, x1:x2]
+ov_rgb = cv2.cvtColor(roi_crop, cv2.COLOR_GRAY2RGB)
+ink = (m_s01 == 0)
+ov_rgb[ink] = (0.30 * ov_rgb[ink] + 0.70 * np.array([220, 35, 35])).astype(np.uint8)
+
+fig = plt.figure(figsize=(6.8, 4.4))
+gs = fig.add_gridspec(2, 3, height_ratios=[2.3, 1.0], hspace=0.26, wspace=0.08)
+
+for idx, (im, title) in enumerate([
+    (g_den, "(a) Dengeli Işık (S01)"),
+    (g_haf, "(b) Yumuşak Gölge (S01)"),
+    (g_bel, "(c) Belirgin Gölge (S01)"),
+]):
+    ax = fig.add_subplot(gs[0, idx])
+    ax.imshow(im, cmap="gray", vmin=0, vmax=255)
+    rect = Rectangle((x1, y1), x2 - x1, y2 - y1, linewidth=1.3, edgecolor="#E74C3C", facecolor="none", linestyle="--")
+    ax.add_patch(rect)
+    ax.set_title(title, fontsize=9.2, fontweight="bold", pad=4)
+    ax.set_xticks([])
+    ax.set_yticks([])
+
+ax_d = fig.add_subplot(gs[1, :])
+ax_d.imshow(ov_rgb)
+ax_d.set_title("(d) Sabit İnceleme Kesiti (ROI) Üzerinde Referans Maske Bindirmesi (Kırmızı = Referans Harf Pikselleri)", fontsize=9.0, fontweight="bold", loc="left", pad=4)
+ax_d.set_xticks([])
+ax_d.set_yticks([])
+for sp in ax_d.spines.values():
+    sp.set_edgecolor("#666666")
+    sp.set_linewidth(0.7)
+
+plt.tight_layout()
+plt.show()
+```
+
+## Referans Maske Hazırlığı ve Hizalama Kontrolü
+
+Aynı sayfanın üç farklı ışık koşulunda tek bir referans maske üzerinden değerlendirilebilmesi için çekimler arasındaki piksel kaymalarının giderilmesi gerekmektedir; ince puntolu harflerde birkaç piksellik kayma bile doğru sınıflandırılan harf kenarlarının hatalı sayılmasına yol açabilmektedir. Üç koşul ayrı çekim turlarında alındığından, gölgeli görüntüler ile dengeli ışık referansı arasında başlangıçta 1,5 ile 33,2 piksel (ortanca 8,1 piksel) düzeyinde öteleme ve −0,26° ile +0,43° aralığında küçük dönme farkları ölçülmüştür.
+
+Bu kaymaları alt-piksel hassasiyetinde gidermek amacıyla iki aşamalı bir hizalama hattı uygulanmıştır. İlk aşamada aydınlatma normalize edilmiş görüntülerde SIFT öznitelikleri [@lowe2004] ve RANSAC [@fischler1981] ile başlangıç homografi matrisi kestirilmiştir. İkinci aşamada aydınlatma değişiminden bağımsız metin kenar haritaları üzerinde Geliştirilmiş Korelasyon Katsayısı (*Enhanced Correlation Coefficient*, ECC) temelli homografi iyileştirmesi yapılmış [@evangelidis2008], tüm dönüşüm bileşenleri tek bir homografide birleştirilerek özgün görüntüye tek geçişli bikübik dönüşüm uygulanmıştır. Hizalama sonrasında 20 gölgeli görüntünün tamamında ECC korelasyonu 0,9826–0,9923 (ortalama 0,9886) düzeyine ulaşmış, inceleme bölgesi içindeki artık kayma ise faz korelasyonuna göre 0,01–0,64 piksel (ortalama 0,22 piksel) seviyesine indirilmiştir.
+
+Üst kenardaki sayfa kimlik şeridinin ve dış kenar boşluklarının küresel eşikleme hesabını etkilememesi için hizalanmış tüm görüntüler yalnızca metin gövdesini kapsayan sabit bir pencereye (2820 × 2935 piksel) kırpılmıştır; bu kırpılmış metin gövdesi, ham çekim çerçevesinden (3024 × 4032 piksel) ve AP istatistiklerinin hesaplandığı orta metin gövdesinden ayırt edilmek üzere metnin kalanında kısaca “tam sayfa” olarak anılacaktır. Ardından her sayfa için belirgin gölge geçiş sınırını ortalayacak (%47,7–%50,6 aydınlık, %49,4–%52,3 gölgeli) ve 3–4 tam metin satırını kapsayacak şekilde sabit bir inceleme kesiti (*Region of Interest*, ROI; 1880 piksel genişlik, 195–619 piksel yükseklik) belirlenmiştir. Çok boyutlu S10 sayfasında kesit 11 pt Sans-Serif ile 14 pt Serif bloklarının geçişini (ikişer tam satır) kapsar. Tüm kesitlerin üst ve alt sınırları sıfır mürekkep içeren satır arası beyaz boşluklara oturtulmuştur.
+
+Referans maskelerin (*ground truth*) üretimi yalnızca dengeli ışık altındaki temiz kesitler üzerinden, deneydeki Gauss, morfolojik ve yerel ortalama süzgeçlerinden bağımsız ikinci dereceden iki boyutlu bir polinom arka plan düzleştirme adımı ve ardından Otsu eşiği ile gerçekleştirilmiştir. Sonrasında yalnızca 4 piksel ve altındaki yalıtılmış kâğıt/algılayıcı toz lekeleri bağlantılı bileşen analiziyle temizlenmiş, tüm noktalama işaretleri korunmuş ve on sayfanın tamamı yarı saydam kırmızı bindirme görselleriyle tek tek görsel denetimden geçirilmiştir. On sayfa genelinde kesitler toplam 7,29 milyon pikseli (912.390 harf pikseli; sayfa bazında %6,49–%23,43, ortalama %13,31 harf oranı) kapsamaktadır. **Yöntemsel not:** Referans maskeler piksel bazında elle etiketlenmemiş, polinom düzleştirme sonrası Otsu tabanlı bir işlemle üretilmiştir. Bu nedenle özellikle dengeli ışık koşulunda Otsu tabanlı yöntemler lehine belirli bir döngüsellik yanlılığı bulunabilir; dengeli ışık sonuçları bağımsız bir doğruluk ölçütü olarak değil, tutarlılık ölçütü olarak yorumlanmalıdır.
+
+## Karşılaştırılan Bölütleme Yöntemleri
+
+Tüm kırpılmış görüntüler (2820 × 2935 piksel) 8-bit (`uint8`) gri düzeye $I(x, y) \in [0, 255]$ dönüştürülmüş ve aynı deney protokolünde beş bölütleme yöntemi karşılaştırılmıştır:
+
+1. **Otsu Eşikleme (Temel Yöntem 1):** Kırpılmış görüntünün tamamı için sınıflar arası varyansı en büyükleyen tek bir $T_{\text{Otsu}}$ eşiği belirlenir [@otsu1979]:
+   $$B_{\text{Otsu}}(x, y) = \begin{cases} 1, & \quad I(x, y) \le T_{\text{Otsu}} \\ 0, & \quad \text{diğer} \end{cases}$$
+
+2. **Yerel Ortalamayla Eşikleme (Temel Yöntem 2):** Her $(x, y)$ pikseli, $w \times w$ penceresindeki yerel ortalama parlaklık $\mu_w(x, y)$ ve sabit bir $C$ ofsetine göre sınıflandırılır [@gonzalez2018]. Bu toplamsal biçim (OpenCV `ADAPTIVE_THRESH_MEAN_C`), @bradley2007 tarafından integral görüntü ile sunulan ve sabit ofset yerine çarpımsal yüzde oranı ($1 - t/100$) kullanan yerel ortalama eşiklemenin sabit ofsetli karşılığıdır:
+   $$B_{\text{Yerel}}(x, y) = \begin{cases} 1, & \quad I(x, y) \le \mu_w(x, y) - C \\ 0, & \quad \text{diğer} \end{cases}$$
+
+3. **Sauvola Uyarlamalı Eşikleme (Ek Literatür Karşılaştırması 1):** Her pikseli yerel ortalama $\mu_w(x, y)$ ve yerel standart sapma $s_w(x, y)$ (yansıtmalı kenar işleme, dinamik aralık $R = 128$) ile belirlenen uyarlamalı eşiğe göre ayırır [@sauvola2000]:
+   $$B_{\text{Sauvola}}(x, y) = \begin{cases} 1, & \quad I(x, y) \le \mu_w(x, y)\left[1 + k\left(\dfrac{s_w(x, y)}{R} - 1\right)\right] \\ 0, & \quad \text{diğer} \end{cases}$$
+
+4. **Gauss Aydınlatma Düzeltmesi + Otsu (Önerilen Yaklaşım 1):** Harf genişliğinden çok daha büyük ölçekli bir Gauss alçak geçiren süzgeciyle (standart sapma $\sigma$; süzgeç doğrudan 8-bit `uint8` görüntüye uygulandığından OpenCV otomatik çekirdek kuralı $k = 2\lfloor 3\sigma \rfloor + 1 = 601 \times 601$ piksel ve kenar işleme `BORDER_DEFAULT` yansıtma kullanır) yavaş değişen arka plan aydınlatması $\hat{L}_G(x, y)$ tahmin edilir [@gonzalez2018; @lu2010]. Görüntü `float32` hassasiyetinde $\hat{L}_G(x, y) + \varepsilon$ ($\varepsilon = 1$) değerine piksel bazında bölünerek yüzdelik kırpma olmaksızın tam min–maks normalizasyonu ile $[0, 255]$ aralığına ölçeklenir ve ardından küresel Otsu uygulanır:
+   $$R_G(x, y) = \frac{I(x, y)}{\hat{L}_G(x, y) + \varepsilon}, \qquad I_{\text{düz},G}(x, y) = 255 \cdot \frac{R_G(x, y) - \min(R_G)}{\max(R_G) - \min(R_G)}$$
+
+5. **Morfolojik Kapanma + Otsu (Ek Literatür Karşılaştırması 2):** Gauss bulanıklaştırma yerine, $r$ yarıçaplı tam çözünürlüklü $(2r+1) \times (2r+1)$ eliptik yapılandırma elemanı $S_r$ ile gri düzey morfolojik kapanma $\hat{L}_M(x, y) = (I \bullet S_r)(x, y)$ kullanılarak arka plan aydınlatması kestirilir [@gonzalez2018]; ardından Denklem (4) ile özdeş bölme, min–maks normalizasyon ve küresel Otsu eşikleme uygulanır:
+   $$R_M(x, y) = \frac{I(x, y)}{(I \bullet S_r)(x, y) + \varepsilon}, \qquad I_{\text{düz},M}(x, y) = 255 \cdot \frac{R_M(x, y) - \min(R_M)}{\max(R_M) - \min(R_M)}$$
+
+Veri sızıntısını önlemek amacıyla tüm hiperparametreler yalnızca geliştirme setinde (S01 ve S02; 6 görüntü) üç ışık koşulundaki ortalama F1 puanını en büyükleyecek biçimde belirlenmiş ve değerlendirme (test) setindeki kalan sekiz sayfada (S03–S10; 24 görüntü) değiştirilmeden sabit tutulmuştur. Yerel ortalama için genişletilmiş ızgarada $w \in \{21, 31, 41, 51, 75, 101, 131, 161\}$ ve $C \in \{10, 14, 18, 22, 26\}$ incelenmiş; $w = 51$ değerinin ızgaranın sınırında değil gerçek bir iç tepe noktasında yer aldığı doğrulanmıştır (en iyi geliştirme F1 değerleri: $w=21$’de 0,924; $w=41$’de 0,930; $w=51$’de 0,931; $w=75$’te 0,928) ve $w = 51$, $C = 14$ seçilmiştir. Sauvola için *w* ∈ {31, 51, 75, 101} ve *k* ∈ {0,10; 0,15; 0,20; 0,25; 0,30; 0,35} ızgarasından *w* = 51, *k* = 0,20; Gauss aydınlatma düzeltmesi için $\sigma \in \{25, 35, 45, 60, 80, 100, 130\}$ ızgarasında $\sigma \in \{80, 100, 130\}$ değerleri üç ondalıkta 0,927 düzeyinde eşitlenmekle birlikte yuvarlanmamış geliştirme F1 ortalamasında en yüksek değeri (0,9270; $\sigma=80$’de 0,9267, $\sigma=130$’da 0,9266) veren $\sigma = 100$ ($\varepsilon = 1$) seçilmiştir; morfolojik kapanma için $r \in \{15, 20, 25, 30, 40, 50\}$ ızgarasından $r = 20$ ($41 \times 41$ eliptik yapılandırma elemanı) seçilmiştir. Tüm algoritmalar kırpılmış sayfanın tamamında (2820 × 2935 piksel) çalıştırılmış, ölçütler yalnızca her sayfanın sabit ROI kesitinde hesaplanmıştır. Deneyler Python 3.12.10, `opencv-python-headless` 5.0.0.93 (OpenCV 5.0.0), NumPy 2.5.4, Pandas 3.1.0, Matplotlib 3.11.2, Pillow 13.0.0, Tesseract OCR 5.4.0 ve `pytesseract` 0.3.13 ortamında (Intel Core Ultra 7 270K Plus, 24 iş parçacığı) yürütülmüştür; bölütleme ve OCR değerlendirme adımlarının tamamı deterministiktir (bootstrap güven aralıkları sabit `seed = 42` ile tekrarlanabilir kılınmıştır). Çalışmanın çekimden değerlendirmeye kadar tüm aşamalarını kapsayan yöntem akış şeması @fig-akis-semasi’de özetlenmiştir.
+
+```{python}
+#| label: fig-akis-semasi
+#| fig-cap: "Veri toplama, alt-piksel hizalama, referans maske üretimi, beş bölütleme yöntemi ve çift yönlü değerlendirme (piksel F1 ve tam sayfa OCR) adımlarını gösteren yöntem akış şeması."
+
+from matplotlib.patches import FancyBboxPatch
+
+fig, ax = plt.subplots(figsize=(6.9, 4.35))
+ax.set_xlim(0, 10)
+ax.set_ylim(0, 6.2)
+ax.axis("off")
+
+def kutu(x, y, w, h, metin, fc, ec="#2C3E50", tc="#111111", fs=8.3, fw="normal"):
+    box = FancyBboxPatch(
+        (x, y), w, h, boxstyle="round,pad=0.08,rounding_size=0.14",
+        facecolor=fc, edgecolor=ec, linewidth=1.1
+    )
+    ax.add_patch(box)
+    ax.text(x + w / 2, y + h / 2, metin, ha="center", va="center", fontsize=fs, fontweight=fw, color=tc, linespacing=1.22)
+
+def ok(x1, y1, x2, y2):
+    ax.annotate(
+        "", xy=(x2, y2), xytext=(x1, y1),
+        arrowprops=dict(arrowstyle="-|>,head_width=0.22,head_length=0.32", color="#34495E", lw=1.15)
+    )
+
+# 1. Satır: Veri Toplama -> Hizalama
+kutu(0.2, 5.05, 4.2, 0.92, "1. Veri Toplama (iPhone 11, 12 MP)\n10 Basılı A4 Sayfa × 3 Işık Koşulu = 30 Görüntü\n(Dengeli, Yumuşak Gölge, Belirgin Gölge)", "#EBF5FB", "#2E86AB", fs=8.0, fw="bold")
+kutu(5.3, 5.05, 4.5, 0.92, "2. Alt-Piksel Hizalama ve Kırpma\nSIFT+RANSAC → ECC Homografi (ort. 0,22 px)\nTek Geçişli Bikübik Dönüşüm → 2820 × 2935 px", "#EBF5FB", "#2E86AB", fs=8.0, fw="bold")
+ok(4.48, 5.51, 5.22, 5.51)
+
+# 2. Satır: Sol Dal (Referans Maske) ve Sağ Dal (5 Yöntem)
+kutu(0.2, 2.75, 3.3, 1.55, "3a. Referans Maske (Ground Truth)\n• Yalnızca Dengeli Işık ROI Kesiti\n• 2B Polinom Düzleştirme + Otsu\n• ≤ 4 px Toz Temizliği\n• Görsel Kırmızı Bindirme Onayı", "#FEF9E7", "#B7950B", fs=7.8)
+kutu(4.1, 2.75, 5.7, 1.55, "3b. Beş Bölütleme Yöntemi (Geliştirme S01–S02 → Test S03–S10)\n1. Küresel Otsu Eşikleme\n2. Toplamsal Yerel Ortalama (w = 51, C = 14)\n3. Sauvola Uyarlamalı Eşikleme (w = 51, k = 0,20, R = 128)\n4. Gauss AD + Otsu (σ = 100)  |  5. Morfolojik AD + Otsu (41×41)", "#EAFAF1", "#1E8449", fs=7.8)
+
+ok(6.3, 4.97, 1.85, 4.38)
+ok(7.6, 4.97, 6.95, 4.38)
+
+# 3. Satır: Çift Yönlü Değerlendirme
+kutu(0.2, 0.35, 4.5, 1.55, "4a. Piksel Düzeyinde Değerlendirme (Sabit ROI)\n• Kesinlik, Duyarlılık, F1, PSNR ve DRD (S03–S10)\n• Keşfedici Wilcoxon + %95 Bootstrap GA\n• Tanısal Analizler: σ Izgarası, Yarı Duyarlılık,\n  Kenar FP ve Alt-Piksel Kayma Duyarlılığı", "#FDEDEC", "#A93226", fs=7.7)
+kutu(5.2, 0.35, 4.6, 1.55, "4b. Bağımsız Tam Sayfa OCR & Süre Ölçümü\n• Kırpılmış Tüm Gövde (2820 × 2935 px)\n• Sözlüksüz Tesseract 5.4.0 (Özgün Kaynak Metin)\n• Karakter & Kelime Hata Oranı (CER / WER)\n• Yöntem Başına Çalışma Süresi (ms / görüntü)", "#F4ECF7", "#7D3C98", fs=7.7)
+
+ok(1.85, 2.67, 1.85, 1.98)
+ok(5.6, 2.67, 3.6, 1.98)
+ok(7.5, 2.67, 7.5, 1.98)
+
+plt.tight_layout(pad=0.2)
+plt.show()
+```
+
+## Başarım Ölçütleri, İstatistiksel ve Tanısal Analizler
+
+Harf pikselleri pozitif sınıf ($1$), kâğıt pikselleri negatif sınıf ($0$) kabul edilmiştir. Sayfada kâğıt alanı baskın olduğundan değerlendirme Kesinlik (*Precision*), Duyarlılık (*Recall*) ve F1 puanı üzerinden yapılmıştır:
+
+$$\text{Kesinlik} = \frac{TP}{TP + FP}, \qquad \text{Duyarlılık} = \frac{TP}{TP + FN}, \qquad F_1 = \frac{2 \cdot \text{Kesinlik} \cdot \text{Duyarlılık}}{\text{Kesinlik} + \text{Duyarlılık}}$$
+
+Burada $TP$ doğru ayrılan harf piksellerini, $FP$ yanlışlıkla harf sayılan kâğıt/gölge piksellerini, $FN$ ise kaçırılan harf piksellerini ifade eder. DIBCO binarizasyon literatürüyle doğrudan karşılaştırılabilirlik sağlamak amacıyla standart tepe sinyal-gürültü oranı (*Peak Signal-to-Noise Ratio*, PSNR) ve uzaklık ters orantılı bozulma (*Distance Reciprocal Distortion*, DRD) ölçütleri de hesaplanmıştır [@lu2004; @pratikakis2019]:
+
+$$\text{PSNR} = 10 \log_{10}\,\left(\frac{1}{\text{MSE}}\right), \qquad \text{DRD} = \frac{\sum_{k=1}^{S} \text{DRD}_k}{\text{NUBN}}$$
+
+Burada $\text{MSE}$ ikili tahmin ile referans maske arasındaki ortalama karesel piksel hatasını, $\text{DRD}_k$ her hatalı $k$ pikseli için merkez dışı $5 \times 5$ normalize ters Öklid uzaklığı ağırlık matrisi $W_N$ ile komşuluk uyumsuzluğunu, $\text{NUBN}$ ise referans maskedeki tekdüze olmayan $8 \times 8$’lik blok sayısını ifade eder (yüksek PSNR ve düşük DRD daha yüksek görsel kaliteyi gösterir). Özet tablolarda sayfa bazındaki ölçütlerin aritmetik ortalaması ve örneklem standart sapması ($n - 1$ serbestlik dereceli) raporlanmıştır.
+
+Yöntemler arası F1 farkları değerlendirme setindeki $n = 8$ eşleştirilmiş sayfa üzerinde yuvarlanmamış tam duyarlıklı F1 değerleri kullanılarak iki yönlü kesin Wilcoxon işaretli sıra testi [@wilcoxon1945], parametrik olmayan etki büyüklüğü konum ölçütleri olarak ham medyan fark ile Hodges–Lehmann (HL) tahmini [tüm $n(n+1)/2 = 36$ Walsh çift ortalamasının ortancası; @hodges1963] ve 10.000 yeniden örneklemeli %95 yüzdelik bootstrap güven aralığı [GA; @efron1979] ile incelenmiştir; aynı iki yönlü kesin Wilcoxon sınaması tam sayfa OCR CER karşılaştırmalarına da uygulanmıştır. $n = 8$ eşleştirilmiş gözlemde iki yönlü kesin Wilcoxon testinin alabileceği en küçük $p$ değeri $2 / 2^8$ = 0,0078’dir. Çoklu karşılaştırma düzeltmesi (Bonferroni veya Holm–Bonferroni) ister @tbl-istatistik’teki 11 piksel F1 testi ($\alpha / 11$ = 0,0045) ve metinde raporlanan 8 tam sayfa OCR CER testi ($\alpha / 8$ = 0,0063) için ayrı aileler hâlinde, ister çalışmanın tamamındaki toplam 19 karşılaştırma ($\alpha / 19$ = 0,0026) için tek bir aile olarak uygulansın, bu örneklem boyutunda hiçbir bireysel test aile içi 0,05 eşiğini geçememektedir; bu nedenle raporlanan tüm düzeltilmemiş kesin $p$ değerleri, etki büyüklükleri ve bootstrap güven aralıkları, tüm 8/8 sayfada gözlenen yön tutarlılığını belgeleyen **keşfedici (exploratory)** istatistiksel analizler olarak sunulmuştur.
+
+Piksel düzeyindeki ölçütlere ek olarak bölütleme çıktılarının gerçek okuma başarımına etkisini referans maskelerden tamamen bağımsız biçimde ölçmek amacıyla tüm kırpılmış metin gövdesi (2820 × 2935 piksel; kesilmiş kenar kelimesi olmadan tüm satırlar) üzerinde **Tesseract OCR 5.4.0** [@smith2007] ile karakter hata oranı (*Character Error Rate*, CER) ve kelime hata oranı (*Word Error Rate*, WER) hesaplanmıştır. Boşlukları normalize edilmiş OCR çıktısı ile özgün basılı kaynak metin arasındaki Levenshtein düzenleme mesafesi (yerine koyma $S$, silme $D$, ekleme $I$) üzerinden:
+
+$$\text{CER (\%)} = \frac{S_c + D_c + I_c}{N_c} \times 100, \qquad \text{WER (\%)} = \frac{S_w + D_w + I_w}{N_w} \times 100$$
+
+Burada $N_c$ ve $N_w$ sırasıyla referans metindeki toplam karakter ve kelime sayısıdır (ekleme hataları baskın olduğunda ölçütler %100’ü aşabilir). Latince *Lorem ipsum* metninde İngilizce sözlük düzeltme önyargısını engellemek için Tesseract LSTM motoru İngilizce Latin karakter modeli (`lang="eng"`) ile ancak sözlükler devre dışı bırakılarak (`--oem 1 --psm 6 -c load_system_dawg=0 -c load_freq_dawg=0`) çalıştırılmıştır. Çekim kaynaklı küçük sayfa eğiminin (sayfa bazında −1,1° ile −0,4° arası) sıkışık satırlarda satır ayırmayı bozmaması için her sayfanın dengeli ışık referansından yatay projeksiyon profili varyansıyla kestirilen tek sabit eğim açısı, o sayfanın tüm 15 ikili çıktısına (3 ışık × 5 yöntem) özdeş biçimde uygulanmıştır (`INTER_NEAREST`, beyaz kenar dolgusu).
+
+Ana karşılaştırmaya ek olarak yöntem davranışlarının kaynağını ve ölçüm güvenilirliğini incelemek üzere beş tanısal analiz yürütülmüştür: (i) Bölüm 3.3’teki özgün $\sigma \in \{25, 35, 45, 60, 80, 100, 130\}$ ızgarasının tamamında geliştirme ve değerlendirme seti duyarlılık analizi (@tbl-ek-sigma); (ii) belirgin gölge ROI kesitlerinin $\hat{L}_G$ arka plan haritasının orta noktasına göre ($\hat{L}_G > (\min + \max)/2$) aydınlık ve gölgeli iki yarıya bölünerek her yarıdaki Duyarlılığın ayrı ayrı ölçülmesi; (iii) dengeli ışıkta yerel ortalamanın ürettiği yanlış pozitiflerin referans harf maskesinin 1 piksel ($3 \times 3$ kare) ve 2 piksel ($5 \times 5$ kare) morfolojik genişletmesi içindeki oranının hesaplanması; (iv) küresel Otsu’nun sayfa bazlı davranışını incelemek üzere temsili S05, S06 ve S07 sayfalarında tam sayfa eşiği $T$ ile ROI içi kâğıt piksellerinin $\le T$ oranının belirlenmesi; ve (v) alt-piksel hizalama artık kaymasının F1 üzerindeki hata payını sınamak amacıyla değerlendirme görüntülerinin dört ana yönde ($\pm x, \pm y$) 0,22 piksel (ortalama artık kayma), 0,64 piksel (en büyük artık kayma) ve 1,00 piksel bikübik kaydırılmasıyla oluşan ortalama F1 düşüşünün ölçülmesi ile kuramsal üst sınır olarak saf ikili referans maskenin kendisine dört ana yönde 1,00 piksel kaydırma uygulanmasının (S03–S10 ortalaması ve en ince 9 pt geliştirme sayfası S02 için) incelenmesi (@tbl-ek-tani). Ayrıca beş yöntemin hesaplama maliyetini nicel olarak karşılaştırmak için 30 kırpılmış görüntünün tamamında (2820 × 2935 piksel) görüntü başına çalışma süreleri (ms) ölçülmüştür.
+
+# Bulgular
+
+```{python}
+#| label: hesaplama-motoru
+
+import os
+import cv2
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
+
+plt.rcParams.update({
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "DejaVu Serif"],
+    "font.size": 9.3,
+    "axes.titlesize": 9.8,
+    "axes.labelsize": 9.2,
+    "xtick.labelsize": 8.2,
+    "ytick.labelsize": 8.3,
+    "legend.fontsize": 7.9,
+    "figure.dpi": 220,
+})
+
+ALIGNED_DIR = "data/aligned"
+MASK_DIR = "data/masks"
+rois_df = pd.read_csv("data/roi_boxes.csv").set_index("page_id")
+
+LOCAL_W = 51
+LOCAL_C = 14
+SAUVOLA_W = 51
+SAUVOLA_K = 0.20
+GAUSS_SIGMA = 100
+MORPH_RAD = 20
+MORPH_SE = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * MORPH_RAD + 1, 2 * MORPH_RAD + 1))
+
+
+def tr_num(val, dec=3):
+    return f"{val:.{dec}f}".replace(".", ",")
+
+
+_W_DRD = np.zeros((5, 5), dtype=np.float64)
+for _wi in range(5):
+    for _wj in range(5):
+        if _wi != 2 or _wj != 2:
+            _W_DRD[_wi, _wj] = 1.0 / np.hypot(_wi - 2, _wj - 2)
+WN_DRD = (_W_DRD / _W_DRD.sum()).astype(np.float32)
+
+
+def hesapla_metrikler(pred_bool, gt_bool):
+    tp = int((pred_bool & gt_bool).sum())
+    fp = int((pred_bool & ~gt_bool).sum())
+    fn = int((~pred_bool & gt_bool).sum())
+    prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+    rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+    f1 = 2.0 * prec * rec / (prec + rec) if (prec + rec) > 0 else 0.0
+    return prec, rec, f1
+
+
+def hesapla_psnr_drd(pred_bool, gt_bool):
+    mse = float(np.mean(pred_bool != gt_bool))
+    psnr = 10.0 * np.log10(1.0 / mse) if mse > 0 else 99.0
+    conv = cv2.filter2D(gt_bool.astype(np.float32), cv2.CV_32F, WN_DRD, borderType=cv2.BORDER_REFLECT)
+    drd_sum = float((1.0 - conv[pred_bool & ~gt_bool]).sum() + conv[~pred_bool & gt_bool].sum())
+    h, w = gt_bool.shape
+    bh, bw = h // 8, w // 8
+    blocks = gt_bool[:bh * 8, :bw * 8].reshape(bh, 8, bw, 8).sum(axis=(1, 3))
+    nubn = int(((blocks > 0) & (blocks < 64)).sum())
+    drd = drd_sum / nubn if nubn > 0 else 0.0
+    return psnr, drd
+
+
+def sauvola_calistir(gray, w=SAUVOLA_W, k=SAUVOLA_K, r_val=128.0):
+    g = gray.astype(np.float32)
+    mu = cv2.boxFilter(g, cv2.CV_32F, (w, w), borderType=cv2.BORDER_REFLECT)
+    mu2 = cv2.boxFilter(g * g, cv2.CV_32F, (w, w), borderType=cv2.BORDER_REFLECT)
+    sd = np.sqrt(np.maximum(mu2 - mu * mu, 0.0))
+    return (g <= mu * (1.0 + k * (sd / r_val - 1.0)))
+
+
+def yontemleri_calistir(gray):
+    t_o, bw_otsu = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+    bw_yerel = cv2.adaptiveThreshold(
+        gray, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY_INV, LOCAL_W, LOCAL_C
+    )
+    bw_sauv = sauvola_calistir(gray)
+
+    bg_g = cv2.GaussianBlur(gray, (0, 0), GAUSS_SIGMA).astype(np.float32) + 1.0
+    norm_g = cv2.normalize(gray.astype(np.float32) / bg_g, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+    t_g, bw_gauss = cv2.threshold(norm_g, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+
+    bg_m = cv2.morphologyEx(gray, cv2.MORPH_CLOSE, MORPH_SE).astype(np.float32) + 1.0
+    norm_m = cv2.normalize(gray.astype(np.float32) / bg_m, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+    _, bw_morph = cv2.threshold(norm_m, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+
+    return bw_otsu > 0, bw_yerel > 0, bw_sauv, bw_gauss > 0, bw_morph > 0, bg_g, norm_g, float(t_o), float(t_g)
+
+
+def kesin_wilcoxon(a, b):
+    d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
+    d = d[d != 0]
+    n = len(d)
+    if n == 0:
+        return 1.0
+    ranks = pd.Series(np.abs(d)).rank().to_numpy()
+    w_stat = min(ranks[d > 0].sum(), ranks[d < 0].sum())
+    tot = ranks.sum()
+    cnt = 0
+    for mask in range(1 << n):
+        s = sum(ranks[j] for j in range(n) if (mask >> j) & 1)
+        if min(s, tot - s) <= w_stat + 1e-12:
+            cnt += 1
+    return cnt / (1 << n)
+
+
+def bootstrap_ga(a, b, n_boot=10000, seed=42):
+    rng = np.random.default_rng(seed)
+    d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
+    idx = rng.integers(0, len(d), size=(n_boot, len(d)))
+    means = d[idx].mean(axis=1)
+    lo, hi = np.percentile(means, [2.5, 97.5])
+    return float(d.mean()), float(lo), float(hi)
+
+
+def hodges_lehmann(a, b):
+    d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
+    walsh = [(d[i] + d[j]) / 2.0 for i in range(len(d)) for j in range(i, len(d))]
+    return float(np.median(d)), float(np.median(walsh))
+
+
+sonuc_satirlari = []
+ornek_veri = {}
+tani_kayit = {
+    "fp_1px": [], "fp_2px": [],
+    "g_br_r": [], "g_sh_r": [],
+    "m_br_r": [], "m_sh_r": [],
+    "y_br_r": [], "y_sh_r": [],
+    "s_br_r": [], "s_sh_r": [],
+    "otsu_cases": [],
+}
+k3 = np.ones((3, 3), np.uint8)
+k5 = np.ones((5, 5), np.uint8)
+aligned_cache = {}
+
+for i in range(1, 11):
+    pid = f"S{i:02d}"
+    bolum = "dev" if i <= 2 else "test"
+    r = rois_df.loc[pid]
+    x1, y1, x2, y2 = int(r["x1"]), int(r["y1"]), int(r["x2"]), int(r["y2"])
+    gt = cv2.imread(os.path.join(MASK_DIR, f"{pid.lower()}_mask.png"), cv2.IMREAD_GRAYSCALE) == 0
+
+    for cond in ("dengeli", "hafif", "belirgin"):
+        gray = cv2.imread(os.path.join(ALIGNED_DIR, f"{pid.lower()}_{cond}.jpg"), cv2.IMREAD_GRAYSCALE)
+        aligned_cache[(pid, cond)] = (gray, gt, (x1, y1, x2, y2), bolum)
+        bw1, bw2, bw3, bw4, bw5, bg_g, norm_g, t_o, t_g = yontemleri_calistir(gray)
+
+        for yontem, bw in [
+            ("otsu", bw1),
+            ("yerel", bw2),
+            ("sauvola", bw3),
+            ("gauss_otsu", bw4),
+            ("morph_otsu", bw5),
+        ]:
+            pred_roi = bw[y1:y2, x1:x2]
+            p, rc, f1 = hesapla_metrikler(pred_roi, gt)
+            psnr_v, drd_v = hesapla_psnr_drd(pred_roi, gt)
+            sonuc_satirlari.append({
+                "page_id": pid,
+                "split": bolum,
+                "condition": cond,
+                "method": yontem,
+                "precision": p,
+                "recall": rc,
+                "f1": f1,
+                "psnr": psnr_v,
+                "drd": drd_v,
+            })
+
+        # Tanısal ölçümler (test seti S03–S10)
+        if bolum == "test" and cond == "dengeli":
+            fp_m = bw2[y1:y2, x1:x2] & ~gt
+            d1 = cv2.dilate(gt.astype(np.uint8), k3) > 0
+            d2 = cv2.dilate(gt.astype(np.uint8), k5) > 0
+            tani_kayit["fp_1px"].append((fp_m & d1).sum() / fp_m.sum() * 100.0)
+            tani_kayit["fp_2px"].append((fp_m & d2).sum() / fp_m.sum() * 100.0)
+
+        if bolum == "test" and cond == "belirgin":
+            bg_roi = bg_g[y1:y2, x1:x2]
+            br = bg_roi > 0.5 * (float(bg_roi.min()) + float(bg_roi.max()))
+            sh = ~br
+            for key_b, key_s, bw in [
+                ("g_br_r", "g_sh_r", bw4),
+                ("m_br_r", "m_sh_r", bw5),
+                ("y_br_r", "y_sh_r", bw2),
+                ("s_br_r", "s_sh_r", bw3),
+            ]:
+                pr = bw[y1:y2, x1:x2]
+                tani_kayit[key_b].append((pr & gt & br).sum() / (gt & br).sum())
+                tani_kayit[key_s].append((pr & gt & sh).sum() / (gt & sh).sum())
+
+        if (pid, cond) in (("S05", "dengeli"), ("S05", "hafif"), ("S06", "hafif"), ("S07", "hafif")):
+            roi_g = gray[y1:y2, x1:x2]
+            bg_roi_u8 = (bg_g[y1:y2, x1:x2] - 1.0)
+            paper_err = (roi_g[~gt] <= t_o).mean() * 100.0
+            tani_kayit["otsu_cases"].append({
+                "page_id": pid, "cond": cond, "T": t_o,
+                "roi_bg_min": int(round(bg_roi_u8.min())),
+                "roi_bg_max": int(round(bg_roi_u8.max())),
+                "paper_err_pct": paper_err,
+                "text_pct": gt.mean() * 100.0,
+            })
+
+        if pid == "S03" and cond == "belirgin":
+            ornek_veri = {
+                "roi_gray": gray[y1:y2, x1:x2],
+                "roi_bg": bg_g[y1:y2, x1:x2],
+                "roi_norm": norm_g[y1:y2, x1:x2],
+                "gt": gt,
+                "bw_otsu": bw1[y1:y2, x1:x2],
+                "bw_yerel": bw2[y1:y2, x1:x2],
+                "bw_sauvola": bw3[y1:y2, x1:x2],
+                "bw_gauss": bw4[y1:y2, x1:x2],
+                "bw_morph": bw5[y1:y2, x1:x2],
+                "t_orig": t_o,
+                "t_corr": t_g,
+            }
+
+res_df = pd.DataFrame(sonuc_satirlari)
+res_df.to_csv("data/pixel_metrics.csv", index=False)
+test_df = res_df[res_df["split"] == "test"].copy()
+```
+
+Geliştirme setinde (S01–S02) sabitlenen parametrelerle değerlendirme setindeki sekiz sayfa (S03–S10, toplam 24 görüntü) üzerinde beş yöntemin ortalama Kesinlik, Duyarlılık, F1, PSNR ve DRD değerleri @tbl-sonuclar’te; eşleştirilmiş sayfa bazlı F1 farkları, medyan ve Hodges–Lehmann (HL) etki tahminleri, %95 bootstrap güven aralıkları ile keşfedici kesin Wilcoxon *p* değerleri @tbl-istatistik’te özetlenmiştir. Tüm 10 deney sayfasını kapsayan bireysel F1 puanları Ek bölümündeki @tbl-ek-f1’de, tam sayfa OCR CER puanları ise @tbl-ek-ocr’de sunulmuştur.
+
+```{python}
+#| label: tbl-sonuclar
+#| tbl-cap: "Değerlendirme setinde (S03–S10, n = 8) üç ışık koşulunda beş yöntemin piksel ve DIBCO başarım sonuçları (ortalama ± SS; AD: Aydınlatma Düzeltmesi)."
+#| tbl-colwidths: [13, 21, 13, 13, 13, 12, 15]
+#| output: asis
+
+kosul_ad = {
+    "dengeli": "Dengeli Işık",
+    "hafif": "Yumuşak Gölge",
+    "belirgin": "Belirgin Gölge",
+}
+yontem_ad = {
+    "otsu": "1. Otsu Eşikleme",
+    "yerel": "2. Yerel Ortalama",
+    "sauvola": "3. Sauvola",
+    "gauss_otsu": "4. Gauss AD + Otsu",
+    "morph_otsu": "5. Morfolojik AD + Otsu",
+}
+
+print("| Işık Koşulu | Yöntem | Kesinlik | Duyarlılık | F1 | PSNR (dB) | DRD |")
+print("|:------------|:-------|:--------:|:----------:|:--:|:---------:|:---:|")
+
+for cond in ("dengeli", "hafif", "belirgin"):
+    sub_c = test_df[test_df["condition"] == cond]
+    max_f1 = sub_c.groupby("method")["f1"].mean().max()
+    for m in ("otsu", "yerel", "sauvola", "gauss_otsu", "morph_otsu"):
+        g = sub_c[sub_c["method"] == m]
+        p_s = f"{tr_num(g['precision'].mean())} ± {tr_num(g['precision'].std(ddof=1))}"
+        r_s = f"{tr_num(g['recall'].mean())} ± {tr_num(g['recall'].std(ddof=1))}"
+        f_m = g["f1"].mean()
+        f_s = f"{tr_num(f_m)} ± {tr_num(g['f1'].std(ddof=1))}"
+        ps_s = f"{tr_num(g['psnr'].mean(), 2)} ± {tr_num(g['psnr'].std(ddof=1), 2)}"
+        dr_s = f"{tr_num(g['drd'].mean(), 2)} ± {tr_num(g['drd'].std(ddof=1), 2)}"
+        if abs(f_m - max_f1) < 1e-9:
+            f_s = f"**{f_s}**"
+        print(f"| {kosul_ad[cond]} | {yontem_ad[m]} | {p_s} | {r_s} | {f_s} | {ps_s} | {dr_s} |")
+```
+
+```{python}
+#| label: tbl-istatistik
+#| tbl-cap: "Değerlendirme setinde (S03–S10, n = 8) eşleştirilmiş F1 farkları, medyan ve Hodges–Lehmann (HL) tahminleri, %95 bootstrap GA ve keşfedici Wilcoxon p değerleri."
+#| tbl-colwidths: [35, 10, 10, 11, 21, 13]
+#| output: asis
+
+ciftler = [
+    ("dengeli", "gauss_otsu", "otsu", "Dengeli: Gauss AD + Otsu − Otsu", "otsu"),
+    ("dengeli", "gauss_otsu", "yerel", "Dengeli: Gauss AD + Otsu − Yerel", "ince"),
+    ("hafif", "gauss_otsu", "otsu", "Yumuşak: Gauss AD + Otsu − Otsu", "otsu"),
+    ("hafif", "morph_otsu", "otsu", "Yumuşak: Morfolojik AD + Otsu − Otsu", "otsu"),
+    ("hafif", "yerel", "gauss_otsu", "Yumuşak: Yerel − Gauss AD + Otsu", "ince"),
+    ("hafif", "sauvola", "gauss_otsu", "Yumuşak: Sauvola − Gauss AD + Otsu", "ince"),
+    ("belirgin", "gauss_otsu", "otsu", "Belirgin: Gauss AD + Otsu − Otsu", "otsu"),
+    ("belirgin", "morph_otsu", "otsu", "Belirgin: Morfolojik AD + Otsu − Otsu", "otsu"),
+    ("belirgin", "yerel", "gauss_otsu", "Belirgin: Yerel − Gauss AD + Otsu", "ince"),
+    ("belirgin", "sauvola", "gauss_otsu", "Belirgin: Sauvola − Gauss AD + Otsu", "ince"),
+    ("belirgin", "morph_otsu", "gauss_otsu", "Belirgin: Morfolojik AD − Gauss AD", "ince"),
+]
+
+def fmt_signed(val):
+    sgn = "+" if val >= 0 else "−"
+    return f"{sgn}{tr_num(abs(val))}"
+
+istatistik_verisi = []
+print("| Karşılaştırma (F1 Farkı) | Ort. Fark | Medyan | HL Tahmini | %95 Bootstrap GA | Düzeltilmemiş p |")
+print("|:-------------------------|:---------:|:------:|:----------:|:----------------:|:---------------:|")
+for cond, m1, m2, ad, grup in ciftler:
+    a = test_df[(test_df["condition"] == cond) & (test_df["method"] == m1)].sort_values("page_id")["f1"].to_numpy()
+    b = test_df[(test_df["condition"] == cond) & (test_df["method"] == m2)].sort_values("page_id")["f1"].to_numpy()
+    md, lo, hi = bootstrap_ga(a, b)
+    med, hl = hodges_lehmann(a, b)
+    pv = kesin_wilcoxon(a, b)
+    istatistik_verisi.append({
+        "cond": cond, "ad": ad, "grup": grup,
+        "md": md, "med": med, "hl": hl, "lo": lo, "hi": hi, "pv": pv,
+    })
+    lo_s = fmt_signed(lo)
+    hi_s = fmt_signed(hi)
+    print(f"| {ad} | {fmt_signed(md)} | {fmt_signed(med)} | {fmt_signed(hl)} | [{lo_s}; {hi_s}] | {tr_num(pv, 4)} |")
+```
+
+Beş yöntemin üç ışık koşulundaki Kesinlik, Duyarlılık ve F1 ortalamaları ile bireysel sayfa dağılımları @fig-f1-grafik’te, @tbl-istatistik’teki eşleştirilmiş F1 farklarının ortalama, Hodges–Lehmann tahmini ve %95 bootstrap güven aralıkları ise iki ölçekli orman grafiği biçiminde @fig-orman-grafik’te görselleştirilmiştir.
+
+```{python}
+#| label: fig-f1-grafik
+#| fig-cap: "Değerlendirme setinde (S03–S10, n = 8) üç ışık koşuluna göre beş yöntemin ortalama Kesinlik, Duyarlılık ve F1 puanları; çubuklar ortalamayı, siyah noktalar bireysel sayfa değerlerini ve hata çubukları [0, 1] aralığında sınırlandırılmış ± 1 örneklem standart sapmasını göstermektedir (AD: Aydınlatma Düzeltmesi)."
+
+fig, axes = plt.subplots(1, 3, figsize=(7.0, 2.95), sharey=True)
+kosullar = ["dengeli", "hafif", "belirgin"]
+kosul_kisa = ["Dengeli\nIşık", "Yumuşak\nGölge", "Belirgin\nGölge"]
+yontemler = [
+    ("otsu", "1. Otsu", "#C0392B"),
+    ("yerel", "2. Yerel Ort.", "#2E86AB"),
+    ("sauvola", "3. Sauvola", "#8E44AD"),
+    ("gauss_otsu", "4. Gauss AD+Otsu", "#1E8449"),
+    ("morph_otsu", "5. Morf. AD+Otsu", "#D68910"),
+]
+metrik_list = [
+    ("precision", "(a) Kesinlik"),
+    ("recall", "(b) Duyarlılık"),
+    ("f1", "(c) F1 Puanı"),
+]
+
+x = np.arange(len(kosullar))
+width = 0.16
+
+for ax, (m_col, baslik) in zip(axes, metrik_list):
+    for j, (y_kod, y_lbl, renk) in enumerate(yontemler):
+        pos = x + (j - 2) * width
+        means, stds = [], []
+        for ci, c in enumerate(kosullar):
+            vals = test_df[(test_df["condition"] == c) & (test_df["method"] == y_kod)][m_col].to_numpy()
+            means.append(vals.mean())
+            stds.append(vals.std(ddof=1))
+            jitter = np.linspace(-width * 0.24, width * 0.24, len(vals))
+            ax.scatter(
+                np.full(len(vals), pos[ci]) + jitter, vals,
+                s=6.5, color="#1B1B1B", alpha=0.55, zorder=4, linewidths=0
+            )
+        means = np.array(means)
+        stds = np.array(stds)
+        err_low = np.minimum(stds, means)
+        err_high = np.minimum(stds, 1.0 - means)
+        ax.bar(
+            pos, means, width,
+            yerr=[err_low, err_high], capsize=1.8, color=renk, edgecolor="black", linewidth=0.45,
+            error_kw={"elinewidth": 0.75, "ecolor": "#222222"}, label=y_lbl, zorder=3
+        )
+    ax.set_title(baslik, fontweight="bold", pad=5)
+    ax.set_xticks(x)
+    ax.set_xticklabels(kosul_kisa)
+    ax.set_ylim(0, 1.06)
+    ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:.1f}".replace(".", ",")))
+    ax.grid(axis="y", linestyle="--", alpha=0.4)
+    ax.set_axisbelow(True)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+axes[0].set_ylabel("Puan")
+handles, labels = axes[0].get_legend_handles_labels()
+fig.legend(handles, labels, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=1.2, columnspacing=0.9)
+plt.tight_layout(rect=[0, 0, 1, 0.89])
+plt.show()
+```
+
+```{python}
+#| label: fig-orman-grafik
+#| fig-cap: "Tablo 4’teki eşleştirilmiş F1 farklarının (S03–S10, n = 8) ortalama fark, Hodges–Lehmann (HL) tahmini ve %95 bootstrap güven aralıklarını gösteren iki ölçekli orman grafiği: (a) küresel Otsu’ya karşı kazançlar ve (b) iyileştirilmiş yöntemler arası farklar."
+
+from matplotlib.lines import Line2D
+
+cond_renk = {"dengeli": "#2E86AB", "hafif": "#D48806", "belirgin": "#C0392B"}
+g_otsu = [r for r in istatistik_verisi if r["grup"] == "otsu"]
+g_ince = [r for r in istatistik_verisi if r["grup"] == "ince"]
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.85, 4.05), gridspec_kw={"height_ratios": [5, 6]})
+
+def ciz_orman(ax, satirlar, xlim, baslik, x_pad_txt):
+    ys = np.arange(len(satirlar))[::-1]
+    ax.axvline(0.0, color="#666666", linestyle="--", linewidth=0.95, zorder=1)
+    for y, r in zip(ys, satirlar):
+        c = cond_renk[r["cond"]]
+        ax.hlines(y, r["lo"], r["hi"], color=c, linewidth=2.0, zorder=2)
+        ax.plot([r["lo"], r["hi"]], [y, y], "|", color=c, markersize=6.5, markeredgewidth=1.4, zorder=2)
+        ax.scatter([r["md"]], [y], color=c, edgecolor="black", linewidth=0.55, s=36, zorder=4)
+        ax.scatter([r["hl"]], [y], marker="D", color="#FFFFFF", edgecolor="#111111", linewidth=0.95, s=24, zorder=5)
+        lbl_txt = f"{fmt_signed(r['md'])}  (HL {fmt_signed(r['hl'])})"
+        ax.text(r["hi"] + x_pad_txt, y, lbl_txt, va="center", ha="left", fontsize=7.6, color="#222222")
+    ax.set_yticks(ys)
+    ax.set_yticklabels([r["ad"] for r in satirlar], fontsize=8.1)
+    ax.set_xlim(xlim)
+    ax.set_ylim(-0.6, len(satirlar) - 0.4)
+    ax.set_title(baslik, loc="left", fontsize=8.8, fontweight="bold", pad=4)
+    ax.grid(axis="x", linestyle=":", alpha=0.45)
+    ax.set_axisbelow(True)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+ciz_orman(ax1, g_otsu, (-0.02, 0.80), "(a) Küresel Otsu’ya Karşı Aydınlatma Düzeltmesi Kazançları", 0.015)
+ax1.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:+.1f}".replace(".", ",").replace("-", "−") if abs(v) > 1e-9 else "0"))
+
+ciz_orman(ax2, g_ince, (-0.005, 0.062), "(b) İyileştirilmiş Yöntemler Arası F1 Farkları", 0.0014)
+ax2.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:+.2f}".replace(".", ",").replace("-", "−") if abs(v) > 1e-9 else "0"))
+ax2.set_xlabel("Eşleştirilmiş F1 Farkı (ΔF1)")
+
+leg_handles = [
+    Line2D([0], [0], marker="o", color="w", markerfacecolor="#333333", markeredgecolor="black", markersize=6, label="Ortalama Fark"),
+    Line2D([0], [0], marker="D", color="w", markerfacecolor="#FFFFFF", markeredgecolor="#111111", markersize=5.2, label="HL Tahmini"),
+    Line2D([0], [0], color="#2E86AB", lw=2.0, label="Dengeli Işık"),
+    Line2D([0], [0], color="#D48806", lw=2.0, label="Yumuşak Gölge"),
+    Line2D([0], [0], color="#C0392B", lw=2.0, label="Belirgin Gölge"),
+]
+fig.legend(handles=leg_handles, loc="upper center", ncol=5, frameon=False, fontsize=7.9, bbox_to_anchor=(0.54, 1.01), handlelength=1.4, columnspacing=1.0)
+plt.tight_layout(rect=[0, 0, 1, 0.93])
+plt.show()
+```
+
+**Dengeli ışık.** @tbl-sonuclar ve @fig-f1-grafik incelendiğinde Gauss AD + Otsu (F1 = 0,991 ± 0,005; Kesinlik = 0,999 ± 0,001) ve Morfolojik AD + Otsu (F1 = 0,990 ± 0,001) en yüksek F1 puanlarını üretmiş, bunları Sauvola (0,980 ± 0,003), yerel ortalama (0,966 ± 0,007) ve küresel Otsu (0,918 ± 0,163) izlemiştir. Ancak Bölüm 3.2’de belirtildiği üzere referans maskeler dengeli ışıkta Otsu tabanlı üretildiğinden bu koşuldaki yüksek değerler bağımsız doğruluktan ziyade tutarlılık ölçütü olarak değerlendirilmelidir. Küresel Otsu’nun yüksek standart sapması (0,163), @tbl-ek-f1’de görüldüğü üzere geniş aralıklı S05 sayfasında F1 puanının 0,514’e düşmesinden kaynaklanmaktadır; diğer yedi test sayfasında Otsu 0,969–0,979 aralığındadır.
+
+**Yumuşak gölge (düşük ışık).** Küresel Otsu eşiklemesinin ortalama Kesinliği 0,371 ± 0,273’e, F1 puanı ise 0,493 ± 0,268’e gerilerken Duyarlılık 0,995 ± 0,006 düzeyinde kalmıştır. Eşikleme öncesinde Gauss aydınlatma düzeltmesi eklendiğinde Otsu’nun F1 puanı +0,439 artarak 0,932 ± 0,023’e (8/8 sayfada artış; düzeltilmemiş Wilcoxon *p* = 0,0078, %95 GA [+0,267; +0,599]), PSNR değeri 6,09 dB’den 17,90 dB’ye yükselmiş ve DRD bozulması 94,47’den 2,01’e düşmüştür; morfolojik kapanma ile F1 0,935 ± 0,023’e (PSNR = 17,98 dB; DRD = 1,98; düzeltilmemiş *p* = 0,0078) ulaşmıştır. Bu koşulda yerel ortalama (0,935 ± 0,023), Sauvola (0,936 ± 0,022) ve iki aydınlatma düzeltmeli Otsu yöntemi 0,004 puanlık dar bir bantta kümelenmiştir; yerel ortalama ile Gauss AD + Otsu arasındaki +0,003’lük fark küçüktür (düzeltilmemiş *p* = 0,0781).
+
+S03 test sayfasının belirgin gölge kesitindeki orta metin satırı boyunca elde edilen tek boyutlu (1B) parlaklık profilleri @fig-profil’te, aynı kesit için beş yöntemin bölütleme çıktıları ise @fig-karsilastirma’te sunulmuştur.
+
+```{python}
+#| label: fig-profil
+#| fig-cap: "Belirgin gölge altındaki S03 test sayfasının orta metin satırı boyunca (a) özgün gri düzey profili, Gauss arka plan tahmini ve kırpılmış sayfa üzerinden hesaplanan küresel Otsu eşiği ile (b) Gauss aydınlatma düzeltmesi sonrası normalize profil ve yeni Otsu eşiği."
+
+roi_g = ornek_veri["roi_gray"]
+roi_bg = ornek_veri["roi_bg"]
+roi_n = ornek_veri["roi_norm"]
+satir_y = int(roi_g.shape[0] * 0.50)
+prof_orig = roi_g[satir_y - 2:satir_y + 3, :].mean(axis=0)
+prof_bg = roi_bg[satir_y - 2:satir_y + 3, :].mean(axis=0)
+prof_norm = roi_n[satir_y - 2:satir_y + 3, :].mean(axis=0)
+xs = np.arange(len(prof_orig))
+
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.8, 3.6), sharex=True)
+
+ax1.plot(xs, prof_orig, color="#2C3E50", linewidth=0.8, label="Özgün Gri Profil $I(x)$")
+ax1.plot(xs, prof_bg, color="#D35400", linewidth=1.6, label=r"Gauss Arka Plan Tahmini $\hat{L}_G(x)$ ($\sigma=100$)")
+ax1.axhline(ornek_veri["t_orig"], color="#C0392B", linestyle="--", linewidth=1.2,
+            label=f"Küresel Otsu Eşiği ($T = {tr_num(ornek_veri['t_orig'], 0)}$)")
+ax1.set_ylabel("Gri Değer")
+ax1.set_ylim(0, 260)
+ax1.set_title("(a) Aydınlatma Düzeltmesi Öncesi", fontweight="bold", loc="left")
+ax1.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.92, fontsize=8)
+ax1.grid(linestyle=":", alpha=0.45)
+
+ax2.plot(xs, prof_norm, color="#1F618D", linewidth=0.8, label=r"Düzeltilmiş Profil $I_{\mathrm{düz},G}(x)$")
+ax2.axhline(ornek_veri["t_corr"], color="#1E8449", linestyle="--", linewidth=1.2,
+            label=f"Düzeltme Sonrası Otsu Eşiği ($T = {tr_num(ornek_veri['t_corr'], 0)}$)")
+ax2.set_ylabel("Gri Değer")
+ax2.set_xlabel("Kesit Boyunca Yatay Konum (piksel)")
+ax2.set_ylim(0, 260)
+ax2.set_title("(b) Gauss Aydınlatma Düzeltmesi Sonrası", fontweight="bold", loc="left")
+ax2.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.92, fontsize=8)
+ax2.grid(linestyle=":", alpha=0.45)
+
+plt.tight_layout()
+plt.show()
+```
+
+**Belirgin yarı-sayfa gölgesi.** Küresel Otsu eşiklemesi tüm değerlendirme sayfalarında başarısız olmuş, Kesinlik 0,213 ± 0,072’ye, Duyarlılık 0,873 ± 0,024’e ve F1 puanı 0,338 ± 0,092’ye düşmüştür. Gauss AD + Otsu bu koşulda küresel Otsu’ya göre +0,567 F1 artışı sağlayarak 0,905 ± 0,017 F1 puanına (8/8 sayfada artış; düzeltilmemiş *p* = 0,0078, %95 GA [+0,507; +0,621]), en yüksek Kesinliğe (0,975 ± 0,015), 16,46 dB PSNR ve 2,83 DRD değerlerine (Otsu: 3,44 dB PSNR ve 99,69 DRD) ulaşmıştır. Morfolojik AD + Otsu (F1 = 0,907 ± 0,020; PSNR = 16,50 dB; DRD = 2,83) ile Gauss AD + Otsu arasındaki +0,002’lik F1 farkı ihmal edilebilir düzeydedir (düzeltilmemiş *p* = 0,1953). Buna karşılık yerel ortalama eşikleme (F1 = 0,941 ± 0,018; PSNR = 18,43 dB; DRD = 1,79) ve Sauvola (F1 = 0,929 ± 0,018; PSNR = 17,69 dB; DRD = 2,11), her iki aydınlatma düzeltmeli Otsu yöntemini de tüm sekiz test sayfasında geçmiştir (Yerel − Gauss AD + Otsu = +0,036, Sauvola − Gauss AD + Otsu = +0,025; her ikisinde düzeltilmemiş *p* = 0,0078). @fig-profil’te düzeltme öncesinde $T = 142$ eşiğinin gölgeli kâğıdın tamamının üzerinde kaldığı, düzeltme sonrasında ise arka planın yatay düzleme oturduğu ($T = 109$) görülmektedir.
+
+```{python}
+#| label: fig-karsilastirma
+#| fig-cap: "Belirgin yarı-sayfa gölgesi altındaki S03 test sayfası kesiti için özgün görüntü, referans maske ve beş bölütleme yönteminin çıktıları (AD: Aydınlatma Düzeltmesi, K: Kesinlik, D: Duyarlılık)."
+
+s03_bel = test_df[(test_df["page_id"] == "S03") & (test_df["condition"] == "belirgin")].set_index("method")
+
+def metrik_etiket(mkod):
+    r = s03_bel.loc[mkod]
+    return f"F1 = {tr_num(r['f1'], 3)} | K = {tr_num(r['precision'], 3)} | D = {tr_num(r['recall'], 3)}"
+
+paneller = [
+    ("(a) Özgün Belirgin Gölge Kesiti (S03)", ornek_veri["roi_gray"]),
+    ("(b) Referans Maske (Ground Truth)", np.where(ornek_veri["gt"], 0, 255)),
+    (f"(c) 1. Otsu Eşikleme ({metrik_etiket('otsu')})", np.where(ornek_veri["bw_otsu"], 0, 255)),
+    (f"(d) 2. Yerel Ortalama ({metrik_etiket('yerel')})", np.where(ornek_veri["bw_yerel"], 0, 255)),
+    (f"(e) 3. Sauvola ({metrik_etiket('sauvola')})", np.where(ornek_veri["bw_sauvola"], 0, 255)),
+    (f"(f) 4. Gauss AD + Otsu ({metrik_etiket('gauss_otsu')})", np.where(ornek_veri["bw_gauss"], 0, 255)),
+    (f"(g) 5. Morfolojik AD + Otsu ({metrik_etiket('morph_otsu')})", np.where(ornek_veri["bw_morph"], 0, 255)),
+]
+
+fig, axes = plt.subplots(7, 1, figsize=(6.8, 9.1))
+for ax, (baslik, img) in zip(axes, paneller):
+    ax.imshow(img, cmap="gray", vmin=0, vmax=255, interpolation="nearest")
+    ax.set_title(baslik, fontsize=10.0, fontweight="bold", loc="left", pad=3.5)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for sp in ax.spines.values():
+        sp.set_edgecolor("#666666")
+        sp.set_linewidth(0.6)
+
+plt.tight_layout(h_pad=0.52)
+plt.show()
+```
+
+**Tam sayfa OCR başarımı (CER ve WER).** Referans maskelerden bağımsız olarak özgün basılı kaynak metin üzerinden kırpılmış tam metin gövdesinde (2820 × 2935 piksel) yürütülen sözlüksüz Tesseract 5.4.0 değerlendirmesinin sonuçları @tbl-ocr’te özetlenmiştir. Dengeli ışıkta küresel Otsu’nun yüksek ortalama CER değeri (%10,16 ± 24,52), S05 sayfasında CER’in %70,69’a çıkmasından kaynaklanmaktadır; aynı sayfada Gauss AD + Otsu %0,00 CER elde etmiştir (@tbl-ek-ocr). Yumuşak gölgede küresel Otsu’nun ortalama CER’i %59,45 ± 25,08’e, WER’i ise gölge gürültüsünün yol açtığı sahte eklemeler nedeniyle %105,44 ± 51,36’ya yükselmiştir; Gauss AD + Otsu CER’i %2,18 ± 3,79’a (−57,27 yüzde puanı, 8/8 sayfa, keşfedici düzeltilmemiş Wilcoxon *p* = 0,0078, %95 GA [−73,99; −38,95]) ve Morfolojik AD + Otsu %2,23 ± 2,99’a (−57,22 yp, *p* = 0,0078) indirmiştir. Belirgin yarı-sayfa gölgesinde küresel Otsu tüm sekiz test sayfasında metnin gölgeli yarısını kaybederek %46,00 ± 1,67 CER ve %55,04 ± 2,34 WER üretmiştir. Gauss AD + Otsu bu koşulda CER’i %2,09 ± 2,25’e (−43,92 yp, 8/8 sayfa, *p* = 0,0078, %95 GA [−45,30; −42,48]) ve WER’i %5,40 ± 3,47’ye, Morfolojik AD + Otsu ise CER’i %3,32 ± 3,63’e (−42,68 yp, 8/8 sayfa, *p* = 0,0078) düşürmüştür. Yerel ortalama belirgin gölgede en düşük ortalama CER (%1,52 ± 2,30) ve WER (%3,96 ± 4,20) değerlerine ulaşmış; ancak yerel ortalama ile Gauss AD + Otsu arasındaki −0,57 yüzde puanlık fark sayfalar arasında tutarlı değildir (8 sayfanın 5’inde Gauss AD + Otsu daha düşük CER vermiş, sıkışık S04’te yerel ortalama belirgin üstünlük sağlamıştır; düzeltilmemiş *p* = 0,9453). Sauvola (%2,94 ± 2,02 CER) ve Morfolojik AD + Otsu (%3,32 ± 3,63 CER) ise belirgin gölgede Gauss AD + Otsu’ya (%2,09 ± 2,25) kıyasla daha yüksek ortalama CER üretmiştir; ancak bu ikili farklar da sekiz sayfa genelinde istatistiksel olarak tutarlı değildir (her iki karşılaştırma için düzeltilmemiş Wilcoxon *p* = 0,1484).
+
+```{python}
+#| label: tbl-ocr
+#| tbl-cap: "Değerlendirme setinde (S03–S10, n = 8) tam sayfa üzerinde sözlüksüz Tesseract 5.4.0 CER ve WER sonuçları (ortalama ± SS; düşük değer daha iyidir)."
+#| tbl-colwidths: [20, 32, 24, 24]
+#| output: asis
+
+ocr_df = pd.read_csv("data/ocr_results.csv")
+ocr_test = ocr_df[ocr_df["split"] == "test"].copy()
+
+print("| Işık Koşulu | Yöntem | CER (%) | WER (%) |")
+print("|:------------|:-------|:-------:|:-------:|")
+
+for cond in ("dengeli", "hafif", "belirgin"):
+    sub_c = ocr_test[ocr_test["condition"] == cond]
+    min_cer = sub_c.groupby("method")["cer_pct"].mean().min()
+    for m in ("otsu", "yerel", "sauvola", "gauss_otsu", "morph_otsu"):
+        g = sub_c[sub_c["method"] == m]
+        c_m = g["cer_pct"].mean()
+        c_s = f"{tr_num(c_m, 2)} ± {tr_num(g['cer_pct'].std(ddof=1), 2)}"
+        w_s = f"{tr_num(g['wer_pct'].mean(), 2)} ± {tr_num(g['wer_pct'].std(ddof=1), 2)}"
+        if abs(c_m - min_cer) < 1e-9:
+            c_s = f"**{c_s}**"
+        print(f"| {kosul_ad[cond]} | {yontem_ad[m]} | {c_s} | {w_s} |")
+```
+
+**Çalışma süresi karşılaştırması.** Beş yöntemin kırpılmış tam metin gövdesi (2820 × 2935 piksel, 8,28 MP) üzerinde 30 görüntü boyunca ölçülen çalışma süreleri @tbl-sure’da sunulmuştur. Küresel Otsu (4,2 ± 0,4 ms) ve toplamsal yerel ortalama (8,5 ± 0,5 ms) en hızlı yöntemler olarak öne çıkmaktadır. Morfolojik kapanma destekli Otsu (62,5 ± 3,7 ms) ve Sauvola (115,0 ± 4,3 ms) orta düzeyde işlem süresi gerektirirken, tam çözünürlükte $601 \times 601$ çekirdekle çalışan Gauss AD + Otsu (571,8 ± 36,8 ms) en yavaş yöntemdir; buna karşın tüm yöntemler tek bir yüksek çözünürlüklü sayfa için bir saniyenin altında çalışmaktadır.
+
+```{python}
+#| label: tbl-sure
+#| tbl-cap: "Beş bölütleme yönteminin 2820 × 2935 piksellik (8,28 MP) kırpılmış görüntüler üzerindeki çalışma süreleri (n = 30 görüntü; Intel Core Ultra 7 270K Plus)."
+#| tbl-colwidths: [36, 24, 18, 22]
+#| output: asis
+
+rt_df = pd.read_csv("data/runtime_stats.csv").set_index("method")
+print("| Yöntem | Ort. ± SS (ms) | Ortanca (ms) | En Düşük–En Yüksek (ms) |")
+print("|:-------|:--------------:|:------------:|:-----------------------:|")
+for m in ("otsu", "yerel", "sauvola", "gauss_otsu", "morph_otsu"):
+    r = rt_df.loc[m]
+    ms_s = f"{tr_num(r['mean_ms'], 1)} ± {tr_num(r['std_ms'], 1)}"
+    med_s = tr_num(r["median_ms"], 1)
+    rng_s = f"{tr_num(r['min_ms'], 1)}–{tr_num(r['max_ms'], 1)}"
+    print(f"| {yontem_ad[m]} | {ms_s} | {med_s} | {rng_s} |")
+```
+
+# Tartışma
+
+Küresel Otsu (Yöntem 1) ile Gauss ve morfolojik aydınlatma düzeltmesi destekli Otsu yaklaşımlarının (Yöntem 4 ve 5) son adımı aynı küresel Otsu algoritmasıdır; aralarındaki tek fark eşikleme öncesinde arka plan aydınlatmasının kestirilip bölme normalizasyonu uygulanmasıdır. Yalnızca bu ön işlemin eklenmesiyle F1 puanının tüm sekiz değerlendirme sayfasında yumuşak gölgede 0,493’ten 0,932–0,935 bandına (+0,439 ve +0,442), belirgin yarı-sayfa gölgesinde ise 0,338’den 0,905–0,907 bandına (+0,567 ve +0,569; her ikisinde keşfedici düzeltilmemiş *p* = 0,0078) yükselmesi, küresel Otsu’nun başarısızlığının eşikleme ilkesinden ziyade düzgün olmayan aydınlatmanın kâğıt ve harf yoğunluk dağılımlarını üst üste bindirmesiyle ilişkili olduğunu göstermektedir. Belirgin gölgede Kesinliğin 0,213’ten 0,957–0,975’e yükselmesi ve DIBCO görsel bozulma ölçütü DRD’nin 99,69’dan 2,83’e düşmesi (PSNR: 3,44 → 16,46–16,50 dB), bölme normalizasyonunun gölgeli kâğıdın yanlış pozitif sayılmasını büyük ölçüde giderdiğini ortaya koymaktadır.
+
+Yerel eşikleme yöntemleri (yerel ortalama ve Sauvola) ile aydınlatma düzeltmeli Otsu yaklaşımları arasında ışık profiline bağlı belirgin bir Kesinlik–Duyarlılık ödünleşimi gözlenmiştir. Dengeli ışıkta yerel ortalamanın daha düşük Kesinlik üretmesinin (0,936’ya karşı 0,999) nedenini incelemek üzere yapılan tanısal analizde (@tbl-ek-tani), sekiz test sayfasındaki yanlış pozitif piksellerin ortalama %98,0’ının referans harf sınırlarının 1 piksel içinde (%98,2’sinin 2 piksel içinde) toplandığı ölçülmüştür. Bu bulgu, sabit ofsetli ($C = 14$) yerel ortalamanın yüksek kontrastlı harf kenarlarını hafifçe kalınlaştırdığı hipoteziyle uyumludur; ancak referans maskenin Otsu tabanlı üretimi de sınır piksellerindeki bu farka katkı yapmış olabileceğinden dengeli ışık karşılaştırması temkinli yorumlanmalıdır.
+
+Belirgin yarı-sayfa gölgesinde yerel ortalama (F1 = 0,941) ve Sauvola (F1 = 0,929), Gauss AD + Otsu (0,905) ve Morfolojik AD + Otsu (0,907) yöntemlerinin her ikisinden de tüm sekiz test sayfasında daha yüksek F1 elde etmiştir (keşfedici düzeltilmemiş *p* = 0,0078). @tbl-sonuclar bu farkın Kesinlikten değil Duyarlılıktan kaynaklandığını göstermektedir (yerel ortalama 0,917 ve Sauvola 0,891 iken Gauss AD + Otsu 0,844 ve Morfolojik AD + Otsu 0,862). İlk bakışta bu kaybın büyük $\sigma$ değerine sahip Gauss süzgecinin gölge sınırını bulanıklaştırmasından kaynaklandığı düşünülebilir; ancak iki tanısal analiz bu varsayımın tek başına yeterli olmadığını göstermiştir. İlk olarak, Bölüm 3.3’teki özgün $\sigma \in \{25, 35, 45, 60, 80, 100, 130\}$ ızgarasının tamamı üzerinde yürütülen duyarlılık analizinde (@tbl-ek-sigma) belirgin gölge test F1 puanı yalnızca 0,896–0,905 (Duyarlılık 0,825–0,844) aralığında kalmış ve kenar koruyucu morfolojik kapanma da neredeyse özdeş bir sonuç (0,907; düzeltilmemiş *p* = 0,1953) vermiştir. İkinci olarak, belirgin gölge kesitleri aydınlık ve gölgeli iki yarıya bölünüp Duyarlılık ayrı ayrı ölçüldüğünde (@tbl-ek-tani), Gauss AD + Otsu’nun Duyarlılığının gölgeli yarıda 0,917 iken aydınlık yarıda 0,777’ye düştüğü (Morfolojik AD + Otsu’da sırasıyla 0,948 ve 0,783) bulunmuştur. Bu etki @fig-profil’ün (b) panelinde gözlenmektedir: doğrusal bölme sonrasında gölgeli taraftaki harf çukurları aydınlık tarafa kıyasla daha derine inerek küresel Otsu eşiğini aşağı çekmekte ($T = 109$) ve aydınlık yarıdaki görece sığ harf vuruşlarını kısmen inceletmektedir (@fig-karsilastirma (f)–(g)). Bu asimetrinin olası bir nedeni, akıllı telefon kamerasının doğrusal olmayan ton eşleme/gama tepkisi altında karanlık yarıdaki *mürekkep / kâğıt* oranının aydınlık yarıdan farklı ölçeklenmesidir; ancak bu fiziksel hipotez ayrı bir gama düzeltme deneyiyle sınanmamıştır. Yerel ortalama (aydınlık/gölgeli Duyarlılık: 0,922 / 0,912) ve Sauvola (0,862 / 0,923) eşiklemeleri her iki yarıda kendi yerel eşiğini bağımsız uyarladığı için bu etkiyi azaltarak daha dengeli Duyarlılık korumuştur. Bu gözlemler, @bako2017 tarafından keskin gölge geçişlerinde bildirilen zorluklarla ve @sezgin2004 tarafından vurgulanan tek bir yöntemin tüm koşullarda en iyi sonucu vermediği tespitiyle tutarlıdır.
+
+Sayfa bazlı sonuçlar (@tbl-ek-f1 ve @tbl-ek-tani), metin yoğunluğunun küresel eşikleme kararlılığını etkilediğini, ancak tek başına yeterli bir açıklama sunmadığını göstermektedir. En düşük harf oranına (%6,49) sahip geniş aralıklı S05 sayfasında küresel Otsu yalnızca gölgeli koşullarda değil (yumuşak 0,135; belirgin 0,177), dengeli ışıkta da 0,514 F1’e gerilemiştir; tam sayfa eşik incelemesi dengeli ışıkta Otsu eşiğinin $T = 169$’a yerleşerek ROI içi kâğıt piksellerinin %13,1’ini harf saydığını göstermektedir. Yumuşak gölgede S05 (0,135) ile S06 (0,937) arasındaki geniş sapmada, iki sayfanın ROI içi arka plan parlaklık aralığı neredeyse özdeş olmasına karşın (sırasıyla 57–81 ve 56–80; orta metin gövdesi değerleri @tbl-ek-veriseti’de verilmiştir), düşük metin yoğunluklu S05’te Otsu’nun $T = 78$ eşiğiyle ROI içi kâğıt piksellerinin %89,0’ını hatalı işaretlemesi, daha yoğun Sans-Serif S06’da (%14,80 harf) ise metin modunun eşiği $T = 56$’ya çekerek hatalı kâğıt oranını %2,0’da tutması öne çıkmaktadır. Buna karşılık en yüksek harf oranına (%23,43) sahip sıkışık S07 sayfasında yumuşak gölge Otsu eşiği $T = 72$’ye yerleşmiş, ROI içi kâğıt piksellerinin %21,0’ı hatalı işaretlenmiş ve F1 puanı 0,741’de kalmıştır (@tbl-ek-f1 ve @tbl-ek-tani). Bu gözlem, metin yoğunluğu ile küresel Otsu başarımı arasındaki ilişkinin tek yönlü olmadığını düşündürmektedir; S07 ve S06’nın hem orta metin gövdesi (sırasıyla 46–130 ve 49–124) hem de ROI içi (56–79 ve 56–80) arka plan parlaklık aralıkları birbirine çok yakın olduğundan iki sayfa arasındaki eşik farkı mevcut veriyle açıklanamamıştır ve sayfa bazlı tam histogram analizi gerektirmektedir. Aydınlatma düzeltmesi bu kırılganlığı gidererek S05’te dengeli ışıkta 0,994, yumuşak gölgede 0,899 ve belirgin gölgede 0,881 F1 sağlamıştır. Değerlendirme setinde belirgin gölgedeki en düşük Gauss AD + Otsu F1 değerleri S03 (0,877) ve S05’te (0,881), geliştirme setinde ise S02 (0,859) ve S01’de (0,877) görülmüştür; yoğun veya eşit çizgi kalınlıklı S06, S07 ve S10 sayfalarında tüm yerel ve aydınlatma düzeltmeli yöntemler 0,910–0,955 aralığında kararlılık sergilemiştir.
+
+Bağımsız tam sayfa OCR değerlendirmesi (@tbl-ocr ve @tbl-ek-ocr), piksel F1 bulgularını doğrularken piksel F1 sıralaması ile ortalama OCR sıralamasının birebir örtüşmediğine dair bir işaret de sunmaktadır. İlk olarak, referans maskelerden tamamen bağımsız özgün metin üzerinde Gauss ve morfolojik aydınlatma düzeltmesinin Otsu’nun CER değerini yumuşak gölgede %59,45’ten %2,18–%2,23’e, belirgin gölgede ise %46,00’dan %2,09–%3,32’ye indirmesi (8/8 sayfa; keşfedici düzeltilmemiş *p* = 0,0078), aydınlatma düzeltmesinin yararının Otsu tabanlı referans maske döngüselliğinden kaynaklanmadığını açıkça göstermektedir. İkinci olarak, yakın başarım gösteren yöntemlerde ortalama değerler bazında belirgin gölgede Gauss AD + Otsu piksel F1’de (0,905) Sauvola (0,929) ve Morfolojik AD + Otsu’dan (0,907) düşük ortalama vermesine karşın tam sayfa OCR’da her ikisinden daha düşük ortalama CER (%2,09’a karşı %2,94 ve %3,32) üretmiştir; ancak iyileştirilmiş yöntemler arasındaki bu OCR farklarının hiçbiri sekiz değerlendirme sayfası genelinde istatistiksel olarak tutarlı değildir (yerel ortalama–Gauss *p* = 0,9453; Sauvola–Gauss *p* = 0,1484; Morfolojik–Gauss *p* = 0,1484). Benzer biçimde yumuşak gölgede piksel F1’de en yüksek ortalamayı alan Sauvola (0,936), diğer üç iyileştirilmiş yönteme (%2,18–%2,26) kıyasla daha yüksek ortalama CER (%3,79) sergilemiştir (Sauvola–Gauss düzeltilmemiş *p* = 0,1953); bu örüntü, Sauvola’nın görece daha düşük Kesinliği (0,923) ve olası arka plan gürültüsü ile uyumludur. Bu sonuç, Tesseract LSTM motorunun harf vuruşlarındaki hafif incelmeye kıyasla arka plan leke ve gürültüsüne daha duyarlı olabileceğini düşündürmektedir. Ayrıca iyileştirilmiş yöntemlerde kalan artık OCR hatalarının büyük bölümü çok dar satır ve harf aralığına sahip sıkışık S04 ve S07 sayfalarında yoğunlaşmıştır (dengeli ışıkta dahi Gauss AD + Otsu %4,18–%5,81 ve Sauvola %5,16–%6,43 CER üretirken, yerel ortalama S04’te %7,00 / S07’de %2,53, Morfolojik AD + Otsu ise S04’te %1,68 / S07’de %5,90 vermiştir); buna karşılık normal ve geniş aralıklı sayfalarda (S03, S05, S06, S08, S09) belirgin gölgede Gauss AD + Otsu (%0,40–%0,92) ile yerel ortalama (%0,54–%1,02) %1,1’in altında CER elde ederken Morfolojik AD + Otsu %0,64–%1,83 ve Sauvola %0,94–%2,92 aralığında kalmıştır (@tbl-ek-ocr).
+
+Hizalama hata payı ve hesaplama maliyeti bulguları (@tbl-sure ve @tbl-ek-tani), deneysel sonuçların pratik güvenilirliğini ve uygulama ödünleşimini netleştirmektedir. İlk olarak, alt-piksel kayma duyarlılığı analizinde saf ikili referans maskenin 1,00 piksel kaydırılması değerlendirme setinde ortalama 0,102 (en ince 9 pt geliştirme sayfası S02’de 0,138) F1 düşüşüne yol açmakta, bu da iki aşamalı alt-piksel hizalamanın zorunluluğunu göstermektedir. Elde edilen ortalama 0,22 piksellik artık kaymada belirgin gölgede yöntemlerin F1 düşüşü yalnızca 0,0027 (Gauss AD + Otsu) ile 0,0049 (yerel ortalama) düzeyinde kalmakta; tek bir en yüksek kayma değerinde (0,64 piksel) dahi düşüş 0,0178–0,0285 ile sınırlanmaktadır. Dolayısıyla belirgin gölgede ortalama kayma kaynaklı mutlak F1 gürültüsü (0,0027–0,0049), aydınlatma düzeltmesinin sağladığı kazançlara (+0,439 ve +0,567) kıyasla yaklaşık iki büyüklük sırası, yerel ortalama–Gauss AD farkına (+0,036) kıyasla yaklaşık yedi kat küçüktür; iki yöntem arasındaki net kayma duyarlılığı farkı ise yalnızca 0,0022’dir (0,0049 − 0,0027). Buna karşın dengeli ışıkta aynı yapay 0,22 piksel kaydırma yerel ortalamada 0,0060, Gauss AD + Otsu’da ise üç kat daha yüksek olan 0,0180 F1 düşüşüne yol açmaktadır (0,64 pikselde sırasıyla 0,0369 ve 0,0569; @tbl-ek-tani); iki yöntem arasındaki 0,0120’lik kayma duyarlılığı farkı dengeli ışıktaki +0,025’lik Gauss–yerel farkının yaklaşık yarısı büyüklüğündedir. Dengeli ışık görüntüleri referans maskenin doğrudan üretildiği kareler olduğundan gerçek deneyde hizalama kaymasına maruz kalmasa da bu bulgu, Gauss AD + Otsu’nun dengeli ışıktaki yüksek F1 puanının keskin harf sınır hizalamasına duyarlı olduğunu göstermektedir. İkinci olarak çalışma süresi ölçümleri (@tbl-sure), en hızlı yöntemin küresel Otsu (4,2 ms) olmakla birlikte toplamsal yerel ortalamanın (8,5 ms) iyileştirilmiş yöntemler arasında en düşük işlem süresi ile en yüksek belirgin gölge F1 başarımını birleştirdiğini; tam çözünürlüklü büyük çekirdekli ($601 \times 601$) Gauss AD + Otsu’nun (571,8 ms) ise morfolojik kapanma destekli Otsu’dan (62,5 ms) yaklaşık dokuz kat daha yavaş çalıştığını göstermektedir (arka plan tahmini $\hat{L}_G$’nin küçültülmüş bir kopya üzerinden hesaplanması pratik uygulamalarda Gauss süresini belirgin biçimde azaltabilir).
+
+## Yöntemsel Sınırlılıklar
+
+Çalışmanın sonuçları değerlendirilirken yedi temel sınırlılık göz önünde bulundurulmalıdır: (i) Veri seti tek bir akıllı telefon kamerası (iPhone 11), dik çekim açısı, tek yazıcı, düz beyaz A4 kâğıt ve *Lorem ipsum* metni ile sınırlıdır; bombeli kitap sayfaları, arkadan metin sızması, renkli zeminler, çoklu gölge kaynakları ve Türkçe karakter içeren gerçek belgeler kapsam dışındadır. (ii) Çekimlerde gerçekçi mobil kullanım gereği otomatik pozlama ve otomatik beyaz dengesi açık bırakılmıştır; ayrıca yumuşak gölge koşulundaki yüksek ISO (800–1000) ve uzun pozlama süresi (1/17–1/20 s) değerleri algılayıcı gürültüsü ile hafif hareket bulanıklığı riski doğurabilir. (iii) Değerlendirme seti $n = 8$ sayfadan oluştuğundan istatistiksel güç sınırlıdır; 11 piksel F1 ve 8 tam sayfa OCR CER testi (toplam 19 çoklu karşılaştırma) altında Bonferroni düzeltmeli 0,05 eşiği bu örneklem boyutunda ulaşılamaz olduğundan tüm $p$ değerleri keşfedici niteliktedir ve genelleme için daha geniş veri setleri gereklidir. (iv) Referans maskeler piksel bazında elle etiketlenmemiş, polinom düzleştirme sonrası Otsu eşiğiyle üretilip görsel bindirme ile denetlenmiştir; bu durum özellikle dengeli ışıkta Otsu tabanlı yöntemler lehine tutarlılık yanlılığı yaratabilir. (v) Piksel düzeyindeki ölçütler gölge sınırını ortalayan 3–4 satırlık sabit kesitlerde (ROI) hesaplanmıştır; buna karşın tam sayfa OCR değerlendirmesi kırpılmış metin gövdesinin tamamını (2820 × 2935 piksel) kapsayarak bu sınırlılığı kısmen dengelemektedir. (vi) Yerel eşikleme tarafında yalnızca toplamsal yerel ortalama ve Sauvola denenmiş; literatürde anılan Niblack ve Wolf–Jolion yöntemleri deneysel karşılaştırmaya dâhil edilmemiştir. (vii) OCR değerlendirmesi tek bir açık kaynaklı motor (Tesseract 5.4.0, sözlüksüz) ve Latince *Lorem ipsum* metni ile sınırlandırılmıştır; Türkçe diakritikli gerçek belgelerde farklı OCR motorlarıyla doğrulama gereklidir.
+
+# Sonuç
+
+Bu çalışmada, akıllı telefonla çekilen 10 özgün basılı sayfadan oluşan 30 görüntülük kontrollü bir veri setinde gölgenin küresel Otsu eşiklemesine etkisi ve eşikleme öncesi aydınlatma düzeltmesinin rolü beş yöntem üzerinde nicel olarak incelenmiştir. Bulgular araştırma sorusuna açık ve nicel kanıtlarla desteklenen bir yanıt vermektedir: küresel Otsu öncesinde büyük ölçekli Gauss veya morfolojik kapanma tabanlı arka plan tahmini ve bölme normalizasyonu uygulamak, gölge altındaki metin bölütleme başarımını sekiz değerlendirme sayfasının tamamında belirgin biçimde artırmaktadır (8/8 sayfada tutarlı artış; keşfedici düzeltilmemiş Wilcoxon *p* = 0,0078). Değerlendirme setinde (S03–S10) küresel Otsu’nun ortalama F1 puanı yumuşak gölgede 0,493’ten 0,932–0,935’e, belirgin yarı-sayfa gölgesinde ise 0,338’den 0,905–0,907’ye yükselmiş; Kesinlik belirgin gölgede 0,213’ten 0,957–0,975 bandına çıkmıştır. Referans maskelerden bağımsız tam sayfa Tesseract 5.4.0 OCR değerlendirmesi de bu bulguyu doğrulayarak küresel Otsu’nun karakter hata oranının yumuşak gölgede %59,45’ten %2,18–%2,23’e, belirgin gölgede ise %46,00’dan %2,09–%3,32’ye indiğini göstermiştir.
+
+Bununla birlikte en uygun yöntem gölge profiline ve ölçüt türüne göre değişmektedir. Yumuşak gradyan gölgede aydınlatma düzeltmeli Otsu yöntemleri ile yerel ortalama eşikleme (F1 = 0,935; CER = %2,26) neredeyse eşdeğer başarım sunarken, keskin yarı-sayfa gölgelerinde yerel ortalama (F1 = 0,941; CER = %1,52) ve Sauvola (F1 = 0,929; CER = %2,94) aydınlık yarıdaki Duyarlılık kaybına daha az maruz kaldıkları için (aydınlık yarı Duyarlılığı: yerel ortalama 0,922; Sauvola 0,862; Gauss AD + Otsu 0,777) daha yüksek piksel F1 üretmiştir; ancak tam sayfa OCR’da Gauss AD + Otsu (%2,09 CER), yüksek Kesinliği ile uyumlu biçimde yerel ortalamaya (%1,52; *p* = 0,9453) yakın ve Sauvola’dan (%2,94; *p* = 0,1484) daha düşük ortalama hata oranı sergilemiştir (iyileştirilmiş yöntemler arasındaki OCR farkları istatistiksel olarak ayrışmamıştır). Tek eşikle sınırlı kalma zorunluluğu yoksa, toplamsal yerel ortalama (8,5 ms) gölge altında aydınlatma düzeltmeli Otsu’ya (62,5–571,8 ms) eşdeğer veya daha iyi sonuç vermiş ve çok daha hızlı çalışmıştır. Elde edilen bulgular dik açıyla fotoğraflanan düz beyaz kâğıt üzerindeki siyah basılı metinler için geçerlidir. Gelecek çalışmalarda doğrusal olmayan ton eşlemeyi sınayan gama düzeltmeli aydınlatma modelleri, farklı telefon kameraları, Türkçe diakritikli gerçek belge sayfaları, ek yerel eşikleme yöntemleri (Niblack, Wolf–Jolion), elle doğrulanmış tam sayfa referans maskeleri ve farklı OCR motorlarıyla karşılaştırmalı değerlendirmeler önerilmektedir.
+
+# Beyanlar {.unnumbered}
+
+**Etik Beyan:** Bu çalışma insan veya hayvan katılımcı içermemekte olup yalnızca yazarlar tarafından basılmış özgün deney sayfaları üzerinde yürütülmüştür; etik kurul izni gerektirmemektedir.
+
+**Finansman ve Teşekkür:** Bu çalışma için herhangi bir kurum veya kuruluştan maddi destek ya da finansman alınmamıştır.
+
+**Veri ve Kod Erişilebilirliği:** Çalışmada kullanılan 30 görüntülük veri seti, hizalanmış görüntüler, referans maskeler ve tüm hesaplamaları tekrarlanabilir biçimde çalıştıran Quarto/Python kaynak kodu açık erişimli olarak [https://github.com/cagdaskayalar/belge-golge-bolutleme](https://github.com/cagdaskayalar/belge-golge-bolutleme) adresinde paylaşılmıştır.
+
+**Çıkar Çatışması:** Yazarlar bu çalışmayla ilgili herhangi bir çıkar çatışması bulunmadığını beyan eder.
+
+**Yazar Katkısı:** Her iki yazar (Mehmet Çağdaş Kayalarlıoğulları ve Furkan Akbaş) çalışmaya eşit düzeyde katkı sağlamıştır. Literatür taraması ve kaynakların incelenip özetlenmesi, veri setinin hazırlanması, görüntü işleme ve istatistiksel analiz kodlarının geliştirilmesi, deneysel hesaplamaların yürütülmesi ile makale metninin yazımı ve son düzenlemeleri iki yazar tarafından birlikte gerçekleştirilmiştir.
+
+# Kaynakça {.unnumbered}
+
+::: {#refs}
+:::
+
+# Ekler {.unnumbered}
+
+```{python}
+#| label: tbl-ek-veriseti
+#| tbl-cap: "Veri setindeki 30 görüntünün tamamına ait çözünürlük ve orta metin gövdesi aydınlatma ölçümleri (AP: Arka Plan, AP Oranı: En Yüksek AP / En Düşük AP)."
+#| tbl-colwidths: [9, 23, 15, 11, 11, 11, 10, 10]
+#| output: asis
+
+import pandas as pd
+
+manifest = pd.read_csv("data/dataset_manifest.csv")
+kosul_sirasi = {"dengeli": 0, "hafif": 1, "belirgin": 2}
+etiket = {
+    "dengeli": "Dengeli Işık",
+    "hafif": "Yumuşak Gölge",
+    "belirgin": "Belirgin Gölge",
+}
+manifest["_sira"] = manifest["condition"].map(kosul_sirasi)
+manifest = manifest.sort_values(["page_id", "_sira"])
+
+print("| Sayfa | Işık Koşulu | Çözünürlük | Ort. Gri | En Düşük AP | En Yüksek AP | AP Farkı | AP Oranı |")
+print("|:-----:|:------------|:----------:|:--------:|:-----------:|:------------:|:--------:|:--------:|")
+for _, r in manifest.iterrows():
+    coz = f"{int(r['width'])}×{int(r['height'])}"
+    mg = f"{r['mean_gray']:.1f}".replace(".", ",")
+    oran = f"{r['bg_max'] / r['bg_min']:.2f}".replace(".", ",")
+    print(f"| {r['page_id']} | {etiket[r['condition']]} | {coz} | {mg} | {int(r['bg_min'])} | {int(r['bg_max'])} | {int(r['bg_range'])} | {oran} |")
+```
+
+```{python}
+#| label: tbl-ek-f1
+#| tbl-cap: "Tüm deney sayfalarında (* geliştirme seti: S01–S02) üç ışık koşulu ve beş yöntem için sayfa bazında F1 puanları (AD: Aydınlatma Düzeltmesi)."
+#| tbl-colwidths: [10, 18, 14, 14, 14, 15, 15]
+#| output: asis
+
+kosul_etiket = {
+    "dengeli": "Dengeli Işık",
+    "hafif": "Yumuşak Gölge",
+    "belirgin": "Belirgin Gölge",
+}
+
+print("| Sayfa | Işık Koşulu | Otsu | Yerel Ort. | Sauvola | Gauss AD+Otsu | Morf. AD+Otsu |")
+print("|:-----:|:------------|:----:|:----------:|:-------:|:-------------:|:-------------:|")
+
+for i in range(1, 11):
+    pid = f"S{i:02d}"
+    lbl = f"{pid}*" if i <= 2 else pid
+    for cond in ("dengeli", "hafif", "belirgin"):
+        vals = []
+        for m in ("otsu", "yerel", "sauvola", "gauss_otsu", "morph_otsu"):
+            v = res_df[(res_df["page_id"] == pid) & (res_df["condition"] == cond) & (res_df["method"] == m)]["f1"].iloc[0]
+            vals.append(tr_num(v, 3))
+        print(f"| {lbl} | {kosul_etiket[cond]} | " + " | ".join(vals) + " |")
+```
+
+```{python}
+#| label: tbl-ek-sigma
+#| tbl-cap: "Gauss aydınlatma düzeltmesi için σ ızgarasında geliştirme (S01–S02) ve değerlendirme (S03–S10) seti duyarlılık analizi sonuçları."
+#| tbl-colwidths: [11, 17, 17, 17, 18, 20]
+#| output: asis
+
+print("| σ (piksel) | Geliştirme F1 | Test Dengeli F1 | Test Yumuşak F1 | Test Belirgin F1 | Test Belirgin Duyarlılık |")
+print("|:----------:|:-------------:|:---------------:|:---------------:|:----------------:|:------------------:|")
+
+sigma_rows = []
+for sig in (25, 35, 45, 60, 80, 100, 130):
+    dev_f, t_d, t_h, t_b, t_br = [], [], [], [], []
+    for (pid, cond), (gray, gt, (x1, y1, x2, y2), bolum) in aligned_cache.items():
+        bg = cv2.GaussianBlur(gray, (0, 0), sig).astype(np.float32) + 1.0
+        nm = cv2.normalize(gray.astype(np.float32) / bg, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+        _, bw = cv2.threshold(nm, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+        _, rc, f1 = hesapla_metrikler(bw[y1:y2, x1:x2] > 0, gt)
+        if bolum == "dev":
+            dev_f.append(f1)
+        else:
+            if cond == "dengeli":
+                t_d.append(f1)
+            elif cond == "hafif":
+                t_h.append(f1)
+            else:
+                t_b.append(f1)
+                t_br.append(rc)
+    sigma_rows.append({
+        "sigma": sig,
+        "dev_f1": float(np.mean(dev_f)),
+        "test_dengeli_f1": float(np.mean(t_d)),
+        "test_hafif_f1": float(np.mean(t_h)),
+        "test_belirgin_f1": float(np.mean(t_b)),
+        "test_belirgin_recall": float(np.mean(t_br)),
+    })
+    s_lbl = f"**{sig}**" if sig == 100 else str(sig)
+    print(f"| {s_lbl} | {tr_num(np.mean(dev_f))} | {tr_num(np.mean(t_d))} | {tr_num(np.mean(t_h))} | {tr_num(np.mean(t_b))} | {tr_num(np.mean(t_br))} |")
+pd.DataFrame(sigma_rows).to_csv("data/sigma_sensitivity.csv", index=False)
+```
+
+```{python}
+#| label: tbl-ek-tani
+#| tbl-cap: "Değerlendirme setinde (S03–S10, n = 8; son satırda en ince 9 pt geliştirme sayfası S02 dâhil) yürütülen tanısal hata anatomisi ölçümleri."
+#| tbl-colwidths: [58, 42]
+#| output: asis
+
+print("| Tanısal Ölçüm | Değer |")
+print("|:--------------|:------|")
+print(f"| Belirgin gölge — Gauss AD + Otsu Duyarlılık (Aydınlık / Gölgeli yarı) | {tr_num(np.mean(tani_kayit['g_br_r']))} / {tr_num(np.mean(tani_kayit['g_sh_r']))} |")
+print(f"| Belirgin gölge — Morfolojik AD + Otsu Duyarlılık (Aydınlık / Gölgeli yarı) | {tr_num(np.mean(tani_kayit['m_br_r']))} / {tr_num(np.mean(tani_kayit['m_sh_r']))} |")
+print(f"| Belirgin gölge — Yerel Ortalama Duyarlılık (Aydınlık / Gölgeli yarı) | {tr_num(np.mean(tani_kayit['y_br_r']))} / {tr_num(np.mean(tani_kayit['y_sh_r']))} |")
+print(f"| Belirgin gölge — Sauvola Duyarlılık (Aydınlık / Gölgeli yarı) | {tr_num(np.mean(tani_kayit['s_br_r']))} / {tr_num(np.mean(tani_kayit['s_sh_r']))} |")
+print(f"| Dengeli ışık — Yerel Ortalama FP’lerinin 1 px / 2 px harf sınırı içindeki oranı | %{tr_num(np.mean(tani_kayit['fp_1px']), 1)} / %{tr_num(np.mean(tani_kayit['fp_2px']), 1)} |")
+cond_tr = {"dengeli": "Dengeli", "hafif": "Yumuşak"}
+for rec in tani_kayit["otsu_cases"]:
+    print(f"| Küresel Otsu — {rec['page_id']} ({cond_tr[rec['cond']]}; %{tr_num(rec['text_pct'], 2)} harf) | T = {int(rec['T'])}; ROI AP [{rec['roi_bg_min']}, {rec['roi_bg_max']}]; kâğıt ≤ T: %{tr_num(rec['paper_err_pct'], 1)} |")
+
+sens_df = pd.read_csv("data/alignment_sensitivity.csv")
+for cond_k, cond_lbl in (("dengeli", "Dengeli"), ("belirgin", "Belirgin")):
+    for sh in (0.22, 0.64, 1.00):
+        gy = sens_df[(sens_df["condition"] == cond_k) & (sens_df["method"] == "yerel") & (sens_df["shift_px"] == sh)].iloc[0]
+        gg = sens_df[(sens_df["condition"] == cond_k) & (sens_df["method"] == "gauss_otsu") & (sens_df["shift_px"] == sh)].iloc[0]
+        print(f"| Hizalama kayma duyarlılığı ({cond_lbl}, {tr_num(sh, 2)} px; Yerel / Gauss AD) | ΔF1 = −{tr_num(gy['mean_f1_drop'], 4)} / −{tr_num(gg['mean_f1_drop'], 4)} |")
+gt1 = []
+for i in range(3, 11):
+    pid = f"S{i:02d}"
+    gtm = cv2.imread(os.path.join(MASK_DIR, f"{pid.lower()}_mask.png"), cv2.IMREAD_GRAYSCALE) == 0
+    gt1.append(1.0 - np.mean([
+        hesapla_metrikler(np.roll(gtm, 1, axis=1), gtm)[2],
+        hesapla_metrikler(np.roll(gtm, -1, axis=1), gtm)[2],
+        hesapla_metrikler(np.roll(gtm, 1, axis=0), gtm)[2],
+        hesapla_metrikler(np.roll(gtm, -1, axis=0), gtm)[2],
+    ]))
+s02_m = cv2.imread(os.path.join(MASK_DIR, "s02_mask.png"), cv2.IMREAD_GRAYSCALE) == 0
+s02_drop = 1.0 - np.mean([
+    hesapla_metrikler(np.roll(s02_m, 1, axis=1), s02_m)[2],
+    hesapla_metrikler(np.roll(s02_m, -1, axis=1), s02_m)[2],
+    hesapla_metrikler(np.roll(s02_m, 1, axis=0), s02_m)[2],
+    hesapla_metrikler(np.roll(s02_m, -1, axis=0), s02_m)[2],
+])
+print(f"| Saf referans maske 1,00 px kayma üst sınırı (S03–S10 ort. / S02 geliştirme, 9 pt) | ΔF1 = −{tr_num(np.mean(gt1), 3)} / −{tr_num(s02_drop, 3)} |")
+```
+
+```{python}
+#| label: tbl-ek-ocr
+#| tbl-cap: "Tüm deney sayfalarında (* geliştirme seti: S01–S02) kırpılmış tam metin gövdesi için sayfa bazında sözlüksüz Tesseract 5.4.0 CER (%) değerleri (AD: Aydınlatma Düzeltmesi)."
+#| tbl-colwidths: [10, 18, 14, 14, 14, 15, 15]
+#| output: asis
+
+print("| Sayfa | Işık Koşulu | Otsu | Yerel Ort. | Sauvola | Gauss AD+Otsu | Morf. AD+Otsu |")
+print("|:-----:|:------------|:----:|:----------:|:-------:|:-------------:|:-------------:|")
+
+for i in range(1, 11):
+    pid = f"S{i:02d}"
+    lbl = f"{pid}*" if i <= 2 else pid
+    for cond in ("dengeli", "hafif", "belirgin"):
+        vals = []
+        for m in ("otsu", "yerel", "sauvola", "gauss_otsu", "morph_otsu"):
+            v = ocr_df[(ocr_df["page_id"] == pid) & (ocr_df["condition"] == cond) & (ocr_df["method"] == m)]["cer_pct"].iloc[0]
+            vals.append(tr_num(v, 2))
+        print(f"| {lbl} | {kosul_etiket[cond]} | " + " | ".join(vals) + " |")
+```

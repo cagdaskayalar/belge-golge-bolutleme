@@ -1,0 +1,15 @@
+condition,method,shift_px,mean_f1_drop,max_f1_drop
+dengeli,yerel,0.22,0.006,0.0082
+dengeli,yerel,0.64,0.0369,0.0441
+dengeli,yerel,1.0,0.0719,0.0839
+dengeli,gauss_otsu,0.22,0.018,0.0223
+dengeli,gauss_otsu,0.64,0.0569,0.0649
+dengeli,gauss_otsu,1.0,0.0948,0.1052
+belirgin,yerel,0.22,0.0049,0.0065
+belirgin,yerel,0.64,0.0285,0.0357
+belirgin,yerel,1.0,0.0609,0.0733
+belirgin,gauss_otsu,0.22,0.0027,0.0045
+belirgin,gauss_otsu,0.64,0.0178,0.0238
+belirgin,gauss_otsu,1.0,0.0447,0.0546
+referans_maske,saf_maske_s03_s10,1.0,0.1023,0.1149
+referans_maske,saf_maske_s02_9pt,1.0,0.1376,0.1376

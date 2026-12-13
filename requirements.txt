@@ -1,0 +1,11 @@
+# Python 3.12.10 verified dependencies (all statistical tests — exact Wilcoxon,
+# Hodges-Lehmann, bootstrap — are implemented in pure NumPy/Pandas; scipy is not required).
+# For scripts/run_ocr_eval.py, install the Tesseract OCR 5.4.0 system binary separately (with eng data).
+opencv-python-headless==5.0.0.93
+numpy==2.5.4
+pandas==3.1.0
+matplotlib==3.11.2
+pillow==13.0.0
+pytesseract==0.3.13
+jupyter==1.1.1
+ipykernel==7.4.0
