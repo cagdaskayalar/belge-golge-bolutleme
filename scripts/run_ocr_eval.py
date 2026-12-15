@@ -1,10 +1,11 @@
 """
 Reproducible full-body OCR evaluation (CER & WER) across all 30 aligned images
-for direct grayscale input plus all 5 binarization methods using Tesseract OCR (dictionary disabled).
+for direct grayscale input plus all binarization methods (including 1/4-scale Gaussian)
+using Tesseract OCR (dictionary disabled).
 
 Outputs:
   - data/ocr_gt.csv       : Exact printed ground-truth text and fixed deskew angle per page (S01-S10)
-  - data/ocr_results.csv  : 180-row OCR evaluation table (10 pages x 3 lighting x 6 inputs)
+  - data/ocr_results.csv  : 210-row OCR evaluation table (10 pages x 3 lighting x 7 inputs)
 """
 
 import os
@@ -148,6 +149,16 @@ def run_five_methods(gray: np.ndarray) -> dict:
     ).astype(np.uint8)
     _, bw_gauss = cv2.threshold(norm_g, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
 
+    h, w = gray.shape
+    sm = cv2.resize(gray, (w // 4, h // 4), interpolation=cv2.INTER_AREA)
+    bg_ds = cv2.resize(
+        cv2.GaussianBlur(sm, (0, 0), GAUSS_SIGMA / 4.0), (w, h), interpolation=cv2.INTER_LINEAR
+    ).astype(np.float32) + 1.0
+    norm_ds = cv2.normalize(
+        gray.astype(np.float32) / bg_ds, None, 0, 255, cv2.NORM_MINMAX
+    ).astype(np.uint8)
+    _, bw_gauss_ds4 = cv2.threshold(norm_ds, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+
     bg_m = cv2.morphologyEx(gray, cv2.MORPH_CLOSE, MORPH_SE).astype(np.float32) + 1.0
     norm_m = cv2.normalize(
         gray.astype(np.float32) / bg_m, None, 0, 255, cv2.NORM_MINMAX
@@ -159,6 +170,7 @@ def run_five_methods(gray: np.ndarray) -> dict:
         "yerel": np.where(bw_yerel > 0, 0, 255).astype(np.uint8),
         "sauvola": np.where(bw_sauv, 0, 255).astype(np.uint8),
         "gauss_otsu": np.where(bw_gauss > 0, 0, 255).astype(np.uint8),
+        "gauss_otsu_ds4": np.where(bw_gauss_ds4 > 0, 0, 255).astype(np.uint8),
         "morph_otsu": np.where(bw_morph > 0, 0, 255).astype(np.uint8),
     }
 
@@ -224,7 +236,7 @@ def main():
     print("\n=== TEST SET OCR SUMMARY (S03-S10, n=8) ===")
     for c in ("dengeli", "hafif", "belirgin"):
         print(f"[{c.upper()}]")
-        for m in ("grayscale", "otsu", "yerel", "sauvola", "gauss_otsu", "morph_otsu"):
+        for m in ("grayscale", "otsu", "yerel", "sauvola", "gauss_otsu", "gauss_otsu_ds4", "morph_otsu"):
             s = tdf[(tdf["condition"] == c) & (tdf["method"] == m)]
             print(
                 f"  {m:10s} | CER={s['cer_pct'].mean():5.2f}% ± {s['cer_pct'].std(ddof=1):5.2f}% "
