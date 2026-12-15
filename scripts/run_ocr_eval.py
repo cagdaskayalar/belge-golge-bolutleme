@@ -1,10 +1,10 @@
 """
 Reproducible full-body OCR evaluation (CER & WER) across all 30 aligned images
-and all 5 binarization methods using Tesseract OCR (dictionary disabled).
+for direct grayscale input plus all 5 binarization methods using Tesseract OCR (dictionary disabled).
 
 Outputs:
   - data/ocr_gt.csv       : Exact printed ground-truth text and fixed deskew angle per page (S01-S10)
-  - data/ocr_results.csv  : 150-row OCR evaluation table (10 pages x 3 lighting x 5 methods)
+  - data/ocr_results.csv  : 180-row OCR evaluation table (10 pages x 3 lighting x 6 inputs)
 """
 
 import os
@@ -117,6 +117,16 @@ def rotate_binary(bw_text_black: np.ndarray, angle_deg: float) -> np.ndarray:
     )
 
 
+def rotate_gray(gray: np.ndarray, angle_deg: float) -> np.ndarray:
+    if abs(angle_deg) < 1e-6:
+        return gray
+    h, w = gray.shape
+    M = cv2.getRotationMatrix2D((w / 2.0, h / 2.0), angle_deg, 1.0)
+    return cv2.warpAffine(
+        gray, M, (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE
+    )
+
+
 def sauvola_text_mask(gray: np.ndarray) -> np.ndarray:
     g = gray.astype(np.float32)
     mu = cv2.boxFilter(g, cv2.CV_32F, (SAUVOLA_W, SAUVOLA_W), borderType=cv2.BORDER_REFLECT)
@@ -177,10 +187,11 @@ def main():
 
         for cond in ("dengeli", "hafif", "belirgin"):
             gray = cv2.imread(str(ALIGNED_DIR / f"{pid.lower()}_{cond}.jpg"), cv2.IMREAD_GRAYSCALE)
-            outputs = run_five_methods(gray)
-            for method, bw_img in outputs.items():
-                bw_rot = rotate_binary(bw_img, deskew_deg)
-                ocr_raw = pytesseract.image_to_string(bw_rot, lang="eng", config=TESS_CONFIG)
+            outputs = {"grayscale": gray}
+            outputs.update(run_five_methods(gray))
+            for method, img_in in outputs.items():
+                img_rot = rotate_gray(img_in, deskew_deg) if method == "grayscale" else rotate_binary(img_in, deskew_deg)
+                ocr_raw = pytesseract.image_to_string(img_rot, lang="eng", config=TESS_CONFIG)
                 ocr_str = norm_text(ocr_raw)
                 ocr_words = ocr_str.split(" ") if ocr_str else []
 
@@ -213,7 +224,7 @@ def main():
     print("\n=== TEST SET OCR SUMMARY (S03-S10, n=8) ===")
     for c in ("dengeli", "hafif", "belirgin"):
         print(f"[{c.upper()}]")
-        for m in ("otsu", "yerel", "sauvola", "gauss_otsu", "morph_otsu"):
+        for m in ("grayscale", "otsu", "yerel", "sauvola", "gauss_otsu", "morph_otsu"):
             s = tdf[(tdf["condition"] == c) & (tdf["method"] == m)]
             print(
                 f"  {m:10s} | CER={s['cer_pct'].mean():5.2f}% ± {s['cer_pct'].std(ddof=1):5.2f}% "

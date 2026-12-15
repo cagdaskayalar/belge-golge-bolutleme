@@ -42,6 +42,14 @@ def run_method(gray, method):
         nm = cv2.normalize(gray.astype(np.float32) / bg, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
         _, bw = cv2.threshold(nm, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
         return bw > 0
+    if method == "gauss_otsu_ds4":
+        h, w = gray.shape
+        sm = cv2.resize(gray, (w // 4, h // 4), interpolation=cv2.INTER_AREA)
+        bg_sm = cv2.GaussianBlur(sm, (0, 0), 25.0)
+        bg = cv2.resize(bg_sm, (w, h), interpolation=cv2.INTER_LINEAR).astype(np.float32) + 1.0
+        nm = cv2.normalize(gray.astype(np.float32) / bg, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+        _, bw = cv2.threshold(nm, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+        return bw > 0
     if method == "morph_otsu":
         bg = cv2.morphologyEx(gray, cv2.MORPH_CLOSE, MORPH_SE).astype(np.float32) + 1.0
         nm = cv2.normalize(gray.astype(np.float32) / bg, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
@@ -58,7 +66,7 @@ def f1_of(pred, gt):
 
 
 def main():
-    methods = ("otsu", "yerel", "sauvola", "gauss_otsu", "morph_otsu")
+    methods = ("otsu", "yerel", "sauvola", "gauss_otsu", "gauss_otsu_ds4", "morph_otsu")
     imgs = [
         cv2.imread(str(ALIGNED_DIR / f"s{i:02d}_{c}.jpg"), cv2.IMREAD_GRAYSCALE)
         for i in range(1, 11)
