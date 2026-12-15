@@ -31,6 +31,24 @@ format:
           #show table: set par(justify: false, leading: 0.50em)
           #set table(inset: (x: 4.5pt, y: 3.3pt))
           #show table.cell.where(y: 0): set text(weight: "bold")
+          #show figure.where(kind: "quarto-float-tbl"): it => block(
+            width: 100%,
+            breakable: true,
+            inset: (top: 6pt, bottom: 6pt),
+            above: 0.9em,
+            below: 0.9em,
+            stroke: (top: 1pt + black, bottom: 1pt + black),
+            it,
+          )
+          #show figure.where(kind: "quarto-float-fig"): it => block(
+            width: 100%,
+            breakable: false,
+            inset: (top: 6pt, bottom: 6pt),
+            above: 0.9em,
+            below: 0.9em,
+            stroke: (top: 1pt + black, bottom: 1pt + black),
+            it,
+          )
           #show outline.entry: set text(size: 9.6pt)
           #show outline: set par(leading: 0.56em, justify: false)
           #set math.equation(numbering: "(1)")
@@ -276,7 +294,7 @@ for idx, (im, title) in enumerate([
 
 ax_d = fig.add_subplot(gs[1, :])
 ax_d.imshow(ov_rgb)
-ax_d.set_title("(d) Sabit İnceleme Kesiti (ROI) Üzerinde Referans Maske Bindirmesi (Kırmızı = Referans Harf Pikselleri)", fontsize=9.0, fontweight="bold", loc="left", pad=4)
+ax_d.set_title("(d) Sabit İnceleme Kesiti (ROI) Üzerinde Referans Maske Bindirmesi (Kırmızı = Referans Harf Pikselleri)", fontsize=9.0, fontweight="bold", pad=4)
 ax_d.set_xticks([])
 ax_d.set_yticks([])
 for sp in ax_d.spines.values():
@@ -642,47 +660,7 @@ res_df.to_csv("data/pixel_metrics.csv", index=False)
 test_df = res_df[res_df["split"] == "test"].copy()
 ```
 
-Geliştirme setinde (S01–S02) sabitlenen parametrelerle değerlendirme setindeki sekiz sayfa (S03–S10, toplam 24 görüntü) üzerinde beş yöntemin ortalama Kesinlik, Duyarlılık, F1, PSNR ve DRD değerleri @tbl-sonuclar’te, bireysel sayfa dağılımları ise @fig-f1-grafik’te sunulmuştur. Eşleştirilmiş sayfa bazlı F1 farkları, medyan ve Hodges–Lehmann (HL) etki tahminleri, %95 bootstrap güven aralıkları ile keşfedici kesin Wilcoxon *p* değerleri @tbl-istatistik ve @fig-orman-grafik’te; tüm 10 sayfanın bireysel F1 ve kırpılmış tam metin gövdesi OCR CER puanları Ek bölümündeki @tbl-ek-f1 ve @tbl-ek-ocr’de verilmiştir.
-
-```{python}
-#| label: tbl-sonuclar
-#| tbl-cap: "Değerlendirme setinde (S03–S10, n = 8) üç ışık koşulunda beş yöntemin piksel ve DIBCO başarım sonuçları (ortalama ± SS; AD: Aydınlatma Düzeltmesi)."
-#| tbl-colwidths: [13, 21, 13, 13, 13, 12, 15]
-#| output: asis
-
-kosul_ad = {
-    "dengeli": "Dengeli Işık",
-    "hafif": "Yumuşak Gölge",
-    "belirgin": "Belirgin Gölge",
-}
-yontem_ad = {
-    "grayscale": "Doğrudan Gri Düzey (Tesseract)",
-    "otsu": "1. Otsu Eşikleme",
-    "yerel": "2. Yerel Ortalama",
-    "sauvola": "3. Sauvola",
-    "gauss_otsu": "4. Gauss AD + Otsu",
-    "gauss_otsu_ds4": "4b. Gauss AD + Otsu (1/4 Ölçek)",
-    "morph_otsu": "5. Morfolojik AD + Otsu",
-}
-
-print("| Işık Koşulu | Yöntem | Kesinlik | Duyarlılık | F1 | PSNR (dB) | DRD |")
-print("|:------------|:-------|:--------:|:----------:|:--:|:---------:|:---:|")
-
-for cond in ("dengeli", "hafif", "belirgin"):
-    sub_c = test_df[test_df["condition"] == cond]
-    max_f1 = sub_c.groupby("method")["f1"].mean().max()
-    for m in ("otsu", "yerel", "sauvola", "gauss_otsu", "morph_otsu"):
-        g = sub_c[sub_c["method"] == m]
-        p_s = f"{tr_num(g['precision'].mean())} ± {tr_num(g['precision'].std(ddof=1))}"
-        r_s = f"{tr_num(g['recall'].mean())} ± {tr_num(g['recall'].std(ddof=1))}"
-        f_m = g["f1"].mean()
-        f_s = f"{tr_num(f_m)} ± {tr_num(g['f1'].std(ddof=1))}"
-        ps_s = f"{tr_num(g['psnr'].mean(), 2)} ± {tr_num(g['psnr'].std(ddof=1), 2)}"
-        dr_s = f"{tr_num(g['drd'].mean(), 2)} ± {tr_num(g['drd'].std(ddof=1), 2)}"
-        if abs(f_m - max_f1) < 1e-9:
-            f_s = f"**{f_s}**"
-        print(f"| {kosul_ad[cond]} | {yontem_ad[m]} | {p_s} | {r_s} | {f_s} | {ps_s} | {dr_s} |")
-```
+Geliştirme setinde (S01–S02) sabitlenen parametrelerle değerlendirme setindeki sekiz sayfa (S03–S10, toplam 24 görüntü) üzerinde beş yöntemin ortalama Kesinlik, Duyarlılık ve F1 dağılımları @fig-f1-grafik’te görselleştirilmiş, ayrıntılı piksel ve DIBCO başarım sonuçları ise @tbl-sonuclar’te sunulmuştur. Eşleştirilmiş sayfa bazlı F1 farkları, medyan ve Hodges–Lehmann (HL) etki tahminleri, %95 bootstrap güven aralıkları ile keşfedici kesin Wilcoxon *p* değerleri @tbl-istatistik ve @fig-orman-grafik’te; tüm 10 sayfanın bireysel F1 ve kırpılmış tam metin gövdesi OCR CER puanları Ek bölümündeki @tbl-ek-f1 ve @tbl-ek-ocr’de verilmiştir.
 
 ```{python}
 #| label: fig-f1-grafik
@@ -747,7 +725,47 @@ plt.tight_layout(rect=[0, 0, 1, 0.89])
 plt.show()
 ```
 
-**Dengeli ışık.** @tbl-sonuclar ve @fig-f1-grafik incelendiğinde Gauss AD + Otsu (F1 = 0,991 ± 0,005; Kesinlik = 0,999 ± 0,001) ve Morfolojik AD + Otsu (F1 = 0,990 ± 0,001) en yüksek F1 puanlarını üretmiş, bu yöntemleri Sauvola (0,980 ± 0,003), yerel ortalama (0,966 ± 0,007) ve küresel Otsu (0,918 ± 0,163) izlemiştir. Ancak Bölüm 3.2’de belirtildiği üzere referans maskeler dengeli ışıkta Otsu tabanlı üretildiğinden bu koşuldaki yüksek değerler bağımsız doğruluktan ziyade tutarlılık ölçütü olarak değerlendirilmelidir. Küresel Otsu’nun yüksek standart sapması (0,163), @tbl-ek-f1’de görüldüğü üzere geniş aralıklı S05 sayfasında F1 puanının 0,514’e düşmesinden kaynaklanmaktadır; diğer yedi test sayfasında Otsu 0,969–0,979 aralığındadır.
+```{python}
+#| label: tbl-sonuclar
+#| tbl-cap: "Değerlendirme setinde (S03–S10, n = 8) üç ışık koşulunda beş yöntemin piksel ve DIBCO başarım sonuçları (ortalama ± SS; AD: Aydınlatma Düzeltmesi)."
+#| tbl-colwidths: [13, 21, 13, 13, 13, 12, 15]
+#| output: asis
+
+kosul_ad = {
+    "dengeli": "Dengeli Işık",
+    "hafif": "Yumuşak Gölge",
+    "belirgin": "Belirgin Gölge",
+}
+yontem_ad = {
+    "grayscale": "Doğrudan Gri Düzey (Tesseract)",
+    "otsu": "1. Otsu Eşikleme",
+    "yerel": "2. Yerel Ortalama",
+    "sauvola": "3. Sauvola",
+    "gauss_otsu": "4. Gauss AD + Otsu",
+    "gauss_otsu_ds4": "4b. Gauss AD + Otsu (1/4 Ölçek)",
+    "morph_otsu": "5. Morfolojik AD + Otsu",
+}
+
+print("| Işık Koşulu | Yöntem | Kesinlik | Duyarlılık | F1 | PSNR (dB) | DRD |")
+print("|:------------|:-------|:--------:|:----------:|:--:|:---------:|:---:|")
+
+for cond in ("dengeli", "hafif", "belirgin"):
+    sub_c = test_df[test_df["condition"] == cond]
+    max_f1 = sub_c.groupby("method")["f1"].mean().max()
+    for m in ("otsu", "yerel", "sauvola", "gauss_otsu", "morph_otsu"):
+        g = sub_c[sub_c["method"] == m]
+        p_s = f"{tr_num(g['precision'].mean())} ± {tr_num(g['precision'].std(ddof=1))}"
+        r_s = f"{tr_num(g['recall'].mean())} ± {tr_num(g['recall'].std(ddof=1))}"
+        f_m = g["f1"].mean()
+        f_s = f"{tr_num(f_m)} ± {tr_num(g['f1'].std(ddof=1))}"
+        ps_s = f"{tr_num(g['psnr'].mean(), 2)} ± {tr_num(g['psnr'].std(ddof=1), 2)}"
+        dr_s = f"{tr_num(g['drd'].mean(), 2)} ± {tr_num(g['drd'].std(ddof=1), 2)}"
+        if abs(f_m - max_f1) < 1e-9:
+            f_s = f"**{f_s}**"
+        print(f"| {kosul_ad[cond]} | {yontem_ad[m]} | {p_s} | {r_s} | {f_s} | {ps_s} | {dr_s} |")
+```
+
+**Dengeli ışık.** @fig-f1-grafik ve @tbl-sonuclar incelendiğinde Gauss AD + Otsu (F1 = 0,991 ± 0,005; Kesinlik = 0,999 ± 0,001) ve Morfolojik AD + Otsu (F1 = 0,990 ± 0,001) en yüksek F1 puanlarını üretmiş, bu yöntemleri Sauvola (0,980 ± 0,003), yerel ortalama (0,966 ± 0,007) ve küresel Otsu (0,918 ± 0,163) izlemiştir. Ancak Bölüm 3.2’de belirtildiği üzere referans maskeler dengeli ışıkta Otsu tabanlı üretildiğinden bu koşuldaki yüksek değerler bağımsız doğruluktan ziyade tutarlılık ölçütü olarak değerlendirilmelidir. Küresel Otsu’nun yüksek standart sapması (0,163), @tbl-ek-f1’de görüldüğü üzere geniş aralıklı S05 sayfasında F1 puanının 0,514’e düşmesinden kaynaklanmaktadır; diğer yedi test sayfasında Otsu 0,969–0,979 aralığındadır.
 
 **Yumuşak gölge (düşük ışık).** Küresel Otsu eşiklemesinin ortalama Kesinliği 0,371 ± 0,273’e, F1 puanı ise 0,493 ± 0,268’e gerilerken Duyarlılık 0,995 ± 0,006 düzeyinde kalmıştır. Eşikleme öncesinde Gauss aydınlatma düzeltmesi eklendiğinde Otsu’nun F1 puanı +0,439 artarak 0,932 ± 0,023’e (8/8 sayfada artış; düzeltilmemiş Wilcoxon *p* = 0,0078, %95 GA [+0,267; +0,599]), PSNR değeri 6,09 dB’den 17,90 dB’ye yükselmiş ve DRD bozulması 94,47’den 2,01’e düşmüştür; morfolojik kapanma ile F1 0,935 ± 0,023’e (PSNR = 17,98 dB; DRD = 1,98; düzeltilmemiş *p* = 0,0078) ulaşmıştır. Bu koşulda yerel ortalama (0,935 ± 0,023), Sauvola (0,936 ± 0,022) ve iki aydınlatma düzeltmeli Otsu yöntemi 0,004 puanlık dar bir aralıkta toplanmıştır; yerel ortalama ile Gauss AD + Otsu arasındaki +0,003’lük fark küçüktür (düzeltilmemiş *p* = 0,0781).
 
@@ -888,6 +906,10 @@ plt.tight_layout(h_pad=1.0)
 plt.show()
 ```
 
+```{=typst}
+#place(top, float: true)[
+```
+
 ```{python}
 #| label: fig-karsilastirma
 #| fig-cap: "Belirgin yarı-sayfa gölgesi altındaki S03 test sayfası kesiti için özgün görüntü, referans maske ve beş bölütleme yönteminin çıktıları (AD: Aydınlatma Düzeltmesi, K: Kesinlik, D: Duyarlılık)."
@@ -920,6 +942,10 @@ for ax, (baslik, img) in zip(axes, paneller):
 
 plt.tight_layout(h_pad=0.52)
 plt.show()
+```
+
+```{=typst}
+]
 ```
 
 **Kırpılmış tam metin gövdesi OCR başarımı (CER ve WER).** Referans maskelerden bağımsız olarak özgün basılı kaynak metin üzerinden kırpılmış tam metin gövdesinde (2820 × 2935 piksel) yürütülen sözlüksüz Tesseract 5.4.0 değerlendirmesinin sonuçları —doğrudan gri düzey girdi ile 1/4 ölçekli alt-örneklenmiş Gauss AD + Otsu (`4b`) dâhil— @tbl-ocr’te özetlenmiştir. Dengeli ışıkta doğrudan gri düzey girdi %4,56 ± 4,85 CER (%9,50 ± 10,65 WER) verirken (Gauss AD + Otsu 6/8 sayfada daha düşük CER ile %2,26 ± 2,72; `4b`: %2,08 ± 2,49), küresel Otsu’nun yüksek ortalama CER değeri (%10,16 ± 24,52) S05 sayfasında CER’in %70,69’a çıkmasından kaynaklanmaktadır; aynı sayfada Gauss AD + Otsu %0,00 CER elde etmiştir (@tbl-ek-ocr). Yumuşak gölgede Tesseract’a doğrudan verilen gri düzey görüntüler (%63,03 ± 20,06 CER; %102,67 ± 41,89 WER) ile harici küresel Otsu (%59,45 ± 25,08 CER; %105,44 ± 51,36 WER) benzer biçimde başarısız olmuştur; Gauss AD + Otsu CER’i %2,18 ± 3,79’a (doğrudan gri düzeye göre −60,85 yüzde puanı [yp] ve Otsu’ya göre −57,27 yp; her ikisi 8/8 sayfa, keşfedici düzeltilmemiş Wilcoxon *p* = 0,0078, Otsu farkı %95 GA [−73,99; −38,95]), `4b` %1,41 ± 1,45’e ve Morfolojik AD + Otsu %2,23 ± 2,99’a (−57,22 yp, *p* = 0,0078) indirmiştir. Aynı koşulda yerel ortalama %2,26 ± 2,10 CER üretmiş (8 sayfanın 7’sinde Gauss AD + Otsu daha düşük CER vermiş, yalnızca yoğun S07’de yerel ortalama öne geçmiştir), Sauvola ise %3,79 ± 2,94 CER ile Gauss AD + Otsu’dan istatistiksel olarak ayrışmamıştır (düzeltilmemiş *p* = 0,1953). Belirgin yarı-sayfa gölgesinde doğrudan gri düzey girdi (%44,93 ± 1,46 CER; %52,09 ± 2,66 WER) ve harici küresel Otsu (%46,00 ± 1,67 CER; %55,04 ± 2,34 WER) tüm sekiz test sayfasında metnin gölgeli yarısını kaybetmiştir. Gauss AD + Otsu bu koşulda CER’i %2,09 ± 2,25’e (doğrudan gri düzeye göre −42,85 yp ve Otsu’ya göre −43,92 yp; her ikisi 8/8 sayfa, *p* = 0,0078, Otsu farkı %95 GA [−45,30; −42,48]) ve WER’i %5,40 ± 3,47’ye, `4b` %3,15 ± 3,26’ya, Morfolojik AD + Otsu ise %3,32 ± 3,63’e (−42,68 yp, 8/8 sayfa, *p* = 0,0078) düşürmüştür. Yerel ortalama belirgin gölgede en düşük ortalama CER (%1,52 ± 2,30) ve WER (%3,96 ± 4,20) değerlerine ulaşmış; ancak yerel ortalama ile Gauss AD + Otsu arasındaki −0,57 yp’lik fark sayfalar arasında tutarlı değildir (8 sayfanın 5’inde Gauss AD + Otsu daha düşük CER vermiş, sıkışık S04 sayfasında yerel ortalama belirgin biçimde daha düşük CER elde etmiştir; düzeltilmemiş *p* = 0,9453). Sauvola (%2,94 ± 2,02 CER) ve Morfolojik AD + Otsu (%3,32 ± 3,63 CER) ile Gauss AD + Otsu arasındaki ikili farklar da sekiz sayfa genelinde istatistiksel olarak tutarlı değildir (her iki karşılaştırma için düzeltilmemiş Wilcoxon *p* = 0,1484). Dengeli ışık referansı ve homografi hizalaması kullanılmadan doğrudan ham gölgeli fotoğraflar üzerinde yürütülen **referanssız tekil-çekim OCR doğrulamasında** da özdeş örüntü korunmuştur (@tbl-ek-tani): yumuşak ve belirgin gölgede doğrudan gri düzey (%57,93 ve %44,92 CER) ile Otsu (%64,29 ve %46,35) başarısız olurken, Gauss AD + Otsu (%1,96 ve %2,50), `4b` (%1,59 ve %2,53) ve yerel ortalama (%2,85 ve %2,57) tüm 8/8 test sayfasında belirgin hata düşüşü sağlamıştır (Gauss AD + Otsu yumuşakta 7/8, belirginde 5/8 sayfada yerel ortalamadan daha düşük CER vermiştir).
@@ -1000,6 +1026,8 @@ Bu çalışmada, akıllı telefonla çekilen 10 özgün basılı sayfadan oluşa
 
 Bununla birlikte en uygun yöntem ışık düzeneğine, değerlendirme ölçütüne ve hız gereksinimine göre değişmektedir. Keskin yarı-sayfa gölgesinde toplamsal yerel ortalama ve Sauvola, aydınlık yarıdaki Duyarlılık kaybına daha az maruz kaldıkları için aydınlatma düzeltmeli Otsu’dan tüm sekiz test sayfasında daha yüksek ortalama piksel F1 elde etmiştir. OCR tarafında ise belirgin gölgede yerel ortalama daha düşük ortalama CER üretmesine karşın (%1,52’ye karşı %2,09), Gauss AD + Otsu sekiz test sayfasının beşinde (yumuşak gölgede yedisinde) daha düşük CER vermiştir; bu keşfedici karşılaştırma, iyileştirilmiş yöntemlerden birinin OCR açısından genel olarak üstün olduğunu ya da yöntemlerin eşdeğer olduğunu göstermemektedir. Tek bir küresel eşik gerekmiyorsa, toplamsal yerel ortalama (7,9 ms) gölge altında alt-örneklenmiş (58,9 ms) ve tam çözünürlüklü (560,6 ms) Gauss AD + Otsu’ya kıyasla karşılaştırılabilir veya daha yüksek ortalama piksel F1 üretmiş ve belirgin biçimde daha hızlı çalışmıştır. Bulgular, bu çalışmada kullanılan cihaz, sabit dik çekim düzeneği ve sekiz değerlendirme sayfası ile sınırlıdır. Gelecek çalışmalarda elde serbest açıyla çekilen perspektif bozulmalı fotoğraflar, gama düzeltmeli aydınlatma modelleri, farklı kameralar, Türkçe diakritikli gerçek belgeler, ek yerel yöntemler (Niblack, Wolf–Jolion), farklı OCR motorları ve elle doğrulanmış referans maskeleri önerilmektedir.
 
+{{< pagebreak >}}
+
 # Beyanlar {.unnumbered}
 
 **Etik Beyan:** Bu çalışma insan veya hayvan katılımcı içermemekte olup yalnızca yazarlar tarafından basılmış özgün deney sayfaları üzerinde yürütülmüştür; etik kurul izni gerektirmemektedir.
@@ -1024,6 +1052,8 @@ Bununla birlikte en uygun yöntem ışık düzeneğine, değerlendirme ölçüt�
 ```{=typst}
 #set par(hanging-indent: 0pt, justify: false)
 ```
+
+{{< pagebreak >}}
 
 # Ekler {.unnumbered}
 
