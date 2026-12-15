@@ -9,3 +9,4 @@ pillow==13.0.0
 pytesseract==0.3.13
 jupyter==1.1.1
 ipykernel==7.4.0
+jupyter-cache==1.0.1

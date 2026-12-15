@@ -1,14 +1,20 @@
 # Quarto & Jupyter build artifacts
 .quarto/
 *_files/
+*_cache/
+.jupyter_cache/
 *.quarto_ipynb
 .ipynb_checkpoints/
 __pycache__/
 *.pyc
 
-# Local working notes (not part of published artifact)
+# Local working notes & optional exports (not part of published artifact)
 summary.md
 literatur_taramasi.md
+duzeltme_takip.md
+son_duzeltme_takip.md
+makale.docx
+makale.html
 
 # OS files
 .DS_Store

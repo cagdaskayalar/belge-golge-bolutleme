@@ -35,35 +35,45 @@ format:
           #set math.equation(numbering: "(1)")
           #show math.equation.where(block: true): set block(spacing: 0.72em)
           #show smartquote.where(double: false): "\u{2019}"
+          #set page(
+            footer: context {
+              if counter(page).get().first() == 1 {
+                line(length: 100%, stroke: 0.5pt + black)
+                v(-0.55em)
+                align(left)[#text(size: 8.5pt)[#super[\*]Sorumlu yazar (E-posta: cagdaskaya\@hotmail.com)]]
+              } else {
+                align(center)[#counter(page).display()]
+              }
+            }
+          )
 execute:
   echo: false
   warning: false
   message: false
+  cache: true
 jupyter: python3
 ---
 
 ```{=typst}
 #set document(author: ("Mehmet Çağdaş Kayalarlıoğulları", "Furkan Akbaş"))
 #align(center)[
-  #v(-0.3em)
+  #v(1.5em)
   #grid(
-    columns: (1fr, 1fr),
+    columns: (1fr),
     column-gutter: 1.5em,
     align: center,
-    [Mehmet Çağdaş Kayalarlıoğulları#super[\*] \ #text(size: 10pt)[cagdaskaya\@hotmail.com]],
-    [Furkan Akbaş \ #text(size: 10pt)[furkan\@fixurelabs.dev]],
+    [Mehmet Çağdaş Kayalarlıoğulları#super[\1\*], Furkan Akbaş#super[\1]],   
   )
   #v(0.50em)
-  #text(size: 10.5pt)[İzmir Kâtip Çelebi Üniversitesi, Yazılım Mühendisliği] \
-  #v(0.18em)
-  #text(size: 9.2pt)[#super[\*]Sorumlu yazar (E-posta: cagdaskaya\@hotmail.com)]
+  #text(size: 8.5pt)[#super[\1]İzmir Kâtip Çelebi Üniversitesi, Fen Bilimleri Enstitüsü, Yazılım Mühendisliği Anabilim Dalı, 35620, İzmir, Türkiye]
   #v(0.55em)
 ]
 
 #block(inset: (x: 1.4em, top: 0.14em, bottom: 0.20em))[
   #set text(size: 9.4pt, lang: "tr")
   #set par(leading: 0.50em, justify: true)
-  #text(weight: "semibold")[Özet] #h(0.8em)
+  #align(center)[#text(size: 11pt,weight: "semibold")[Özet] #h(0.8em)]
+
   *Amaç:* Akıllı telefonla çekilen basılı belge görüntülerinde gölgenin küresel Otsu eşiklemesine etkisini ve eşikleme öncesi aydınlatma düzeltmesinin piksel bölütleme ile optik karakter tanıma (OCR) başarımına katkısını nicel olarak incelemek. *Yöntem:* 10 özgün basılı A4 sayfası dengeli ışık, düşük ışıklı yumuşak gradyan gölge ve belirgin yarı-sayfa gölgesi altında çekilerek 30 görüntülük kontrollü veri seti oluşturulmuştur. Hizalanmış görüntülerde küresel Otsu, toplamsal yerel ortalama, Sauvola, Gauss ve morfolojik kapanma destekli Otsu yöntemleri; ilk iki geliştirme sayfasında sabitlenen parametrelerle kalan sekiz değerlendirme sayfasında (24 görüntü) sabit kesitlerde F1 ve kırpılmış tam metin gövdesinde sözlüksüz Tesseract 5.4.0 karakter hata oranı (CER) üzerinden karşılaştırılmıştır. *Bulgular:* Küresel Otsu’nun ortalama F1 puanı dengeli ışıkta 0,918, yumuşak gölgede 0,493 ve belirgin gölgede 0,338’dir. Gauss aydınlatma düzeltmesiyle F1 sırasıyla 0,991, 0,932 ve 0,905’e yükselmiş (8/8 sayfa; keşfedici düzeltilmemiş Wilcoxon p = 0,0078), belirgin gölgede Kesinlik 0,213’ten 0,975’e çıkmıştır. Tam sayfa OCR’da Otsu’nun CER değeri yumuşak gölgede %59,45 ve belirgin gölgede %46,00 iken Gauss düzeltmesiyle %2,18 ve %2,09’a (yerel ortalamayla %2,26 ve %1,52’ye) inmiştir. *Sonuç:* Basit bir aydınlatma düzeltmesi gölge altında hem Otsu bölütleme başarımını hem de bağımsız tam sayfa OCR doğruluğunu belirgin biçimde artırmaktadır; ancak tek eşikle sınırlı kalma zorunluluğu yoksa toplamsal yerel ortalama gölge altında eşdeğer veya daha iyi sonuç vermekte ve çok daha hızlı çalışmaktadır.
 
   #v(0.22em)
@@ -77,7 +87,8 @@ jupyter: python3
     #text(size: 10.8pt, weight: "bold")[Effect of Cast Shadows on Otsu Thresholding and the Role of Illumination Correction in Smartphone-Captured Printed Text Images: A Controlled Comparison]
   ]
   #v(0.35em)
-  #text(weight: "semibold")[Abstract] #h(0.8em)
+  #align(center)[#text(size: 11pt,weight: "semibold")[Abstract] #h(0.8em)]
+
   *Purpose:* To quantitatively evaluate the impact of cast shadows on global Otsu thresholding in smartphone-captured printed documents and the contribution of illumination correction to both pixel-level segmentation and optical character recognition (OCR). *Method:* Ten printed A4 pages were photographed under balanced light, low-light soft gradient shadow, and sharp half-page shadow (30 images). On aligned images, global Otsu, additive local mean, Sauvola, and Otsu preceded by Gaussian or morphological-closing illumination correction were tuned on two development pages and evaluated on eight test pages (24 images) via ROI-level F1 and full-body dictionary-disabled Tesseract 5.4.0 Character Error Rate (CER). *Results:* Global Otsu achieved mean F1 of 0.918 (balanced), 0.493 (soft shadow), and 0.338 (sharp shadow). Gaussian illumination correction raised F1 to 0.991, 0.932, and 0.905 (all 8/8 pages; exploratory unadjusted Wilcoxon p = 0.0078) and sharp-shadow Precision from 0.213 to 0.975. On full-body OCR, Otsu CER dropped from 59.45% (soft) and 46.00% (sharp) to 2.18% and 2.09% with Gaussian correction (2.26% and 1.52% with local mean). *Conclusion:* Simple illumination correction markedly improves both global Otsu segmentation and independent full-page OCR accuracy under shadows; however, when a single global threshold is not required, additive local mean delivers equivalent or better results under shadows while running substantially faster.
 
   #v(0.22em)
@@ -86,19 +97,20 @@ jupyter: python3
 
 #pagebreak()
 
-#outline(
-  title: [Tablolar Listesi],
-  target: figure.where(kind: "quarto-float-tbl"),
-)
+// #outline(
+//   title: [Tablolar Listesi],
+//   target: figure.where(kind: "quarto-float-tbl"),
+// )
+//
+// #v(0.9em)
+//
+// #outline(
+//   title: [Şekiller Listesi],
+//   target: figure.where(kind: "quarto-float-fig"),
+// )
+//
+// #v(0.9em)
 
-#v(0.9em)
-
-#outline(
-  title: [Şekiller Listesi],
-  target: figure.where(kind: "quarto-float-fig"),
-)
-
-#v(0.9em)
 ```
 
 # Giriş
@@ -296,8 +308,16 @@ def kutu(x, y, w, h, metin, fc, ec="#2C3E50", tc="#111111", fs=8.3, fw="normal")
 def ok(x1, y1, x2, y2):
     ax.annotate(
         "", xy=(x2, y2), xytext=(x1, y1),
-        arrowprops=dict(arrowstyle="-|>,head_width=0.22,head_length=0.32", color="#34495E", lw=1.15)
+        arrowprops=dict(arrowstyle="-|>,head_width=0.22,head_length=0.32", color="#34495E", lw=1.15, shrinkA=0, shrinkB=0)
     )
+
+def ortogonal_dal(x_src, y_src, y_mid, hedefler):
+    # Tek ortak çıkış noktasından dik inip yatay kolla hedef kutulara dik ayrılan oklar
+    ax.plot([x_src, x_src], [y_src, y_mid], color="#34495E", lw=1.15, solid_capstyle="butt")
+    xs = [x_src] + [xh for xh, _ in hedefler]
+    ax.plot([min(xs), max(xs)], [y_mid, y_mid], color="#34495E", lw=1.15, solid_capstyle="projecting")
+    for xh, yh in hedefler:
+        ok(xh, y_mid, xh, yh)
 
 # 1. Satır: Veri Toplama -> Hizalama
 kutu(0.2, 5.05, 4.2, 0.92, "1. Veri Toplama (iPhone 11, 12 MP)\n10 Basılı A4 Sayfa × 3 Işık Koşulu = 30 Görüntü\n(Dengeli, Yumuşak Gölge, Belirgin Gölge)", "#EBF5FB", "#2E86AB", fs=8.0, fw="bold")
@@ -308,16 +328,14 @@ ok(4.48, 5.51, 5.22, 5.51)
 kutu(0.2, 2.75, 3.3, 1.55, "3a. Referans Maske (Ground Truth)\n• Yalnızca Dengeli Işık ROI Kesiti\n• 2B Polinom Düzleştirme + Otsu\n• ≤ 4 px Toz Temizliği\n• Görsel Kırmızı Bindirme Onayı", "#FEF9E7", "#B7950B", fs=7.8)
 kutu(4.1, 2.75, 5.7, 1.55, "3b. Beş Bölütleme Yöntemi (Geliştirme S01–S02 → Test S03–S10)\n1. Küresel Otsu Eşikleme\n2. Toplamsal Yerel Ortalama (w = 51, C = 14)\n3. Sauvola Uyarlamalı Eşikleme (w = 51, k = 0,20, R = 128)\n4. Gauss AD + Otsu (σ = 100)  |  5. Morfolojik AD + Otsu (41×41)", "#EAFAF1", "#1E8449", fs=7.8)
 
-ok(6.3, 4.97, 1.85, 4.38)
-ok(7.6, 4.97, 6.95, 4.38)
+ortogonal_dal(7.55, 4.97, 4.68, [(1.85, 4.38), (6.95, 4.38)])
 
 # 3. Satır: Çift Yönlü Değerlendirme
 kutu(0.2, 0.35, 4.5, 1.55, "4a. Piksel Düzeyinde Değerlendirme (Sabit ROI)\n• Kesinlik, Duyarlılık, F1, PSNR ve DRD (S03–S10)\n• Keşfedici Wilcoxon + %95 Bootstrap GA\n• Tanısal Analizler: σ Izgarası, Yarı Duyarlılık,\n  Kenar FP ve Alt-Piksel Kayma Duyarlılığı", "#FDEDEC", "#A93226", fs=7.7)
 kutu(5.2, 0.35, 4.6, 1.55, "4b. Bağımsız Tam Sayfa OCR & Süre Ölçümü\n• Kırpılmış Tüm Gövde (2820 × 2935 px)\n• Sözlüksüz Tesseract 5.4.0 (Özgün Kaynak Metin)\n• Karakter & Kelime Hata Oranı (CER / WER)\n• Yöntem Başına Çalışma Süresi (ms / görüntü)", "#F4ECF7", "#7D3C98", fs=7.7)
 
 ok(1.85, 2.67, 1.85, 1.98)
-ok(5.6, 2.67, 3.6, 1.98)
-ok(7.5, 2.67, 7.5, 1.98)
+ortogonal_dal(6.95, 2.67, 2.33, [(3.55, 1.98), (7.50, 1.98)])
 
 plt.tight_layout(pad=0.2)
 plt.show()
@@ -795,7 +813,7 @@ prof_bg = roi_bg[satir_y - 2:satir_y + 3, :].mean(axis=0)
 prof_norm = roi_n[satir_y - 2:satir_y + 3, :].mean(axis=0)
 xs = np.arange(len(prof_orig))
 
-fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.8, 3.6), sharex=True)
+fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.8, 4.95), sharex=True)
 
 ax1.plot(xs, prof_orig, color="#2C3E50", linewidth=0.8, label="Özgün Gri Profil $I(x)$")
 ax1.plot(xs, prof_bg, color="#D35400", linewidth=1.6, label=r"Gauss Arka Plan Tahmini $\hat{L}_G(x)$ ($\sigma=100$)")
@@ -803,8 +821,8 @@ ax1.axhline(ornek_veri["t_orig"], color="#C0392B", linestyle="--", linewidth=1.2
             label=f"Küresel Otsu Eşiği ($T = {tr_num(ornek_veri['t_orig'], 0)}$)")
 ax1.set_ylabel("Gri Değer")
 ax1.set_ylim(0, 260)
-ax1.set_title("(a) Aydınlatma Düzeltmesi Öncesi", fontweight="bold", loc="left")
-ax1.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.92, fontsize=8)
+ax1.set_title("(a) Aydınlatma Düzeltmesi Öncesi", fontweight="bold", loc="left", pad=5)
+ax1.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.92, fontsize=7.6, borderpad=0.35, labelspacing=0.25)
 ax1.grid(linestyle=":", alpha=0.45)
 
 ax2.plot(xs, prof_norm, color="#1F618D", linewidth=0.8, label=r"Düzeltilmiş Profil $I_{\mathrm{düz},G}(x)$")
@@ -813,11 +831,11 @@ ax2.axhline(ornek_veri["t_corr"], color="#1E8449", linestyle="--", linewidth=1.2
 ax2.set_ylabel("Gri Değer")
 ax2.set_xlabel("Kesit Boyunca Yatay Konum (piksel)")
 ax2.set_ylim(0, 260)
-ax2.set_title("(b) Gauss Aydınlatma Düzeltmesi Sonrası", fontweight="bold", loc="left")
-ax2.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.92, fontsize=8)
+ax2.set_title("(b) Gauss Aydınlatma Düzeltmesi Sonrası", fontweight="bold", loc="left", pad=5)
+ax2.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.92, fontsize=7.6, borderpad=0.35, labelspacing=0.25)
 ax2.grid(linestyle=":", alpha=0.45)
 
-plt.tight_layout()
+plt.tight_layout(h_pad=1.0)
 plt.show()
 ```
 
