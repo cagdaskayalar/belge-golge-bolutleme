@@ -43,9 +43,9 @@ format:
           #show figure.where(kind: "quarto-float-fig"): it => block(
             width: 100%,
             breakable: false,
-            inset: (top: 6pt, bottom: 6pt),
-            above: 0.9em,
-            below: 0.9em,
+            inset: (top: 5pt, bottom: 5pt),
+            above: 0.65em,
+            below: 0.65em,
             stroke: (top: 1pt + black, bottom: 1pt + black),
             it,
           )
@@ -660,7 +660,9 @@ res_df.to_csv("data/pixel_metrics.csv", index=False)
 test_df = res_df[res_df["split"] == "test"].copy()
 ```
 
-Geliştirme setinde (S01–S02) sabitlenen parametrelerle değerlendirme setindeki sekiz sayfa (S03–S10, toplam 24 görüntü) üzerinde elde edilen bulgular üç aşamada sunulmuştur: önce gölge sınırını ortalayan sabit ROI kesitlerinde aydınlatma düzeltmeli Otsu’nun düzeltmesiz küresel Otsu’ya karşı kazancı ve iyileştirilmiş yöntemler arasındaki piksel/DIBCO karşılaştırması (@fig-f1-grafik ve @tbl-sonuclar), ardından eşleştirilmiş sayfa farkları ile görsel profil/çıktı incelemeleri ve son olarak piksel maskelerinden ayrı bir ölçüt olan kırpılmış tam metin gövdesi OCR başarımı ile ikilileştirme çalışma süreleri raporlanmıştır.
+Değerlendirme setindeki sekiz sayfanın (S03–S10; 24 görüntü) bulguları dört alt bölümde sunulmuştur: sabit ROI piksel/DIBCO ve eşleştirilmiş karşılaştırmalar (4.1), görsel ve tanısal analizler (4.2), maskeden bağımsız tam metin gövdesi OCR başarımı (4.3) ve çalışma süreleri (4.4).
+
+## Piksel Bölütleme ve Eşleştirilmiş Karşılaştırmalar
 
 ```{python}
 #| label: fig-f1-grafik
@@ -865,7 +867,11 @@ plt.tight_layout(rect=[0, 0, 1, 0.93])
 plt.show()
 ```
 
+## Görsel İnceleme ve Tanısal Analizler
+
 Belirgin gölgede aydınlatma düzeltmesinin gri düzey profiline ve ikili çıktılara etkisini görsel olarak göstermek amacıyla S03 test sayfasının orta metin satırı boyunca elde edilen tek boyutlu (1B) parlaklık profilleri @fig-profil’te (düzeltme öncesinde $T = 142$ eşiğinin gölgeli kâğıdın tamamının üzerinde kaldığı, düzeltme sonrasında ise arka planın yatay düzleme oturduğu ve eşiğin $T = 109$’a indiği görülmektedir), aynı kesit için beş yöntemin bölütleme çıktıları ise @fig-karsilastirma’da sunulmuştur.
+
+**Tanısal analizler ve hizalama duyarlılığı.** Bölüm 3.5’te tanımlanan beş tanısal ölçümün ($\sigma$ ızgarası duyarlılığı, aydınlık–gölgeli yarı-kesit Duyarlılığı, dengeli ışıkta 1–2 piksel kenar yanlış pozitif oranı, S05–S07 tam metin gövdesi Otsu eşik analizleri ve alt-piksel kayma duyarlılığı) ayrıntılı sayısal sonuçları Ek bölümündeki @tbl-ek-sigma ve @tbl-ek-tani’de raporlanmıştır. Özellikle belirgin yarı-sayfa gölgesinde, iki aydınlatma düzeltmeli Otsu yönteminde Duyarlılık aydınlık yarıda 0,777–0,783 iken gölgeli yarıda 0,917–0,948 düzeyinde kalmış; aynı koşulda 0,22 piksellik yapay kaydırmanın F1 üzerindeki düşüşü 0,0027–0,0049 aralığında ölçülmüştür. Bu tanısal bulguların yöntem mekanizmaları ve ölçüm güvenilirliği açısından yorumları Bölüm 5.1 ve 5.3’te ele alınmıştır.
 
 ```{python}
 #| label: fig-profil
@@ -948,7 +954,9 @@ plt.show()
 ]
 ```
 
-**Kırpılmış tam metin gövdesi OCR başarımı (CER ve WER).** Referans maskelerden bağımsız olarak özgün basılı kaynak metin üzerinden kırpılmış tam metin gövdesinde (2820 × 2935 piksel) yürütülen sözlüksüz Tesseract 5.4.0 değerlendirmesinin sonuçları —doğrudan gri düzey girdi ile 1/4 ölçekli alt-örneklenmiş Gauss AD + Otsu (`4b`) dâhil— @tbl-ocr’te, sayfa bazlı CER değerleri ise @tbl-ek-ocr’de sunulmuştur. Dengeli ışıkta doğrudan gri düzey girdi %4,56 ± 4,85 CER (%9,50 ± 10,65 WER) verirken (Gauss AD + Otsu 6/8 sayfada daha düşük CER ile %2,26 ± 2,72; `4b`: %2,08 ± 2,49), küresel Otsu’nun yüksek ortalama CER değeri (%10,16 ± 24,52) S05 sayfasında CER’in %70,69’a çıkmasından kaynaklanmaktadır; aynı sayfada Gauss AD + Otsu %0,00 CER elde etmiştir. Yumuşak gölgede Tesseract’a doğrudan verilen gri düzey görüntüler (%63,03 ± 20,06 CER; %102,67 ± 41,89 WER) ile harici küresel Otsu (%59,45 ± 25,08 CER; %105,44 ± 51,36 WER) benzer biçimde başarısız olmuştur; Gauss AD + Otsu CER’i %2,18 ± 3,79’a (doğrudan gri düzeye göre −60,85 yüzde puanı [yp] ve Otsu’ya göre −57,27 yp; her ikisi 8/8 sayfa, keşfedici düzeltilmemiş Wilcoxon *p* = 0,0078, Otsu farkı %95 GA [−73,99; −38,95]), `4b` %1,41 ± 1,45’e ve Morfolojik AD + Otsu %2,23 ± 2,99’a (−57,22 yp, *p* = 0,0078) indirmiştir. Belirgin yarı-sayfa gölgesinde doğrudan gri düzey girdi (%44,93 ± 1,46 CER; %52,09 ± 2,66 WER) ve harici küresel Otsu (%46,00 ± 1,67 CER; %55,04 ± 2,34 WER) tüm sekiz test sayfasında metnin gölgeli yarısını kaybetmiştir; Gauss AD + Otsu bu koşulda CER’i %2,09 ± 2,25’e (doğrudan gri düzeye göre −42,85 yp ve Otsu’ya göre −43,92 yp; her ikisi 8/8 sayfa, *p* = 0,0078, Otsu farkı %95 GA [−45,30; −42,48]) ve WER’i %5,40 ± 3,47’ye, `4b` %3,15 ± 3,26’ya, Morfolojik AD + Otsu ise %3,32 ± 3,63’e (−42,68 yp, 8/8 sayfa, *p* = 0,0078) düşürmüştür.
+## Kırpılmış Tam Metin Gövdesi OCR Başarımı ve Tekil-Çekim Doğrulaması
+
+Referans maskelerden bağımsız olarak özgün basılı kaynak metin üzerinden kırpılmış tam metin gövdesinde (2820 × 2935 piksel) yürütülen sözlüksüz Tesseract 5.4.0 değerlendirmesinin sonuçları —doğrudan gri düzey girdi ile 1/4 ölçekli alt-örneklenmiş Gauss AD + Otsu (`4b`) dâhil— @tbl-ocr’te, sayfa bazlı CER değerleri ise @tbl-ek-ocr’de sunulmuştur. Dengeli ışıkta doğrudan gri düzey girdi %4,56 ± 4,85 CER (%9,50 ± 10,65 WER) verirken (Gauss AD + Otsu 6/8 sayfada daha düşük CER ile %2,26 ± 2,72; `4b`: %2,08 ± 2,49), küresel Otsu’nun yüksek ortalama CER değeri (%10,16 ± 24,52) S05 sayfasında CER’in %70,69’a çıkmasından kaynaklanmaktadır; aynı sayfada Gauss AD + Otsu %0,00 CER elde etmiştir. Yumuşak gölgede Tesseract’a doğrudan verilen gri düzey görüntüler (%63,03 ± 20,06 CER; %102,67 ± 41,89 WER) ile harici küresel Otsu (%59,45 ± 25,08 CER; %105,44 ± 51,36 WER) benzer biçimde başarısız olmuştur; Gauss AD + Otsu CER’i %2,18 ± 3,79’a (doğrudan gri düzeye göre −60,85 yüzde puanı [yp] ve Otsu’ya göre −57,27 yp; her ikisi 8/8 sayfa, keşfedici düzeltilmemiş Wilcoxon *p* = 0,0078, Otsu farkı %95 GA [−73,99; −38,95]), `4b` %1,41 ± 1,45’e ve Morfolojik AD + Otsu %2,23 ± 2,99’a (−57,22 yp, *p* = 0,0078) indirmiştir. Belirgin yarı-sayfa gölgesinde doğrudan gri düzey girdi (%44,93 ± 1,46 CER; %52,09 ± 2,66 WER) ve harici küresel Otsu (%46,00 ± 1,67 CER; %55,04 ± 2,34 WER) tüm sekiz test sayfasında metnin gölgeli yarısını kaybetmiştir; Gauss AD + Otsu bu koşulda CER’i %2,09 ± 2,25’e (doğrudan gri düzeye göre −42,85 yp ve Otsu’ya göre −43,92 yp; her ikisi 8/8 sayfa, *p* = 0,0078, Otsu farkı %95 GA [−45,30; −42,48]) ve WER’i %5,40 ± 3,47’ye, `4b` %3,15 ± 3,26’ya, Morfolojik AD + Otsu ise %3,32 ± 3,63’e (−42,68 yp, 8/8 sayfa, *p* = 0,0078) düşürmüştür.
 
 **İyileştirilmiş yöntemler arası OCR karşılaştırması ve tekil-çekim doğrulaması.** Yumuşak gölgede yerel ortalama %2,26 ± 2,10 CER üretmiş (8 sayfanın 7’sinde Gauss AD + Otsu daha düşük CER vermiş, yalnızca yoğun S07’de yerel ortalama öne geçmiştir), Sauvola ise %3,79 ± 2,94 CER ile Gauss AD + Otsu’dan ayrışmamıştır (düzeltilmemiş *p* = 0,1953). Belirgin gölgede yerel ortalama en düşük ortalama CER (%1,52 ± 2,30) ve WER (%3,96 ± 4,20) değerlerine ulaşmış; ancak 8 sayfanın 5’inde Gauss AD + Otsu daha düşük CER verirken sıkışık S04 sayfasında yerel ortalama belirgin biçimde daha düşük CER elde etmiştir (düzeltilmemiş *p* = 0,9453). Sauvola (%2,94 ± 2,02 CER) ve Morfolojik AD + Otsu (%3,32 ± 3,63 CER) ile Gauss AD + Otsu arasındaki ikili farklar da sekiz sayfa genelinde tek yönlü bir üstünlük ortaya koymamıştır (her ikisi için düzeltilmemiş Wilcoxon *p* = 0,1484). Dengeli ışık referansı ve homografi hizalaması kullanılmadan doğrudan ham gölgeli fotoğraflar üzerinde yürütülen **referanssız tekil-çekim OCR doğrulamasında** da özdeş örüntü korunmuştur (@tbl-ek-tani): yumuşak ve belirgin gölgede doğrudan gri düzey (%57,93 ve %44,92 CER) ile Otsu (%64,29 ve %46,35) başarısız olurken, Gauss AD + Otsu (%1,96 ve %2,50), `4b` (%1,59 ve %2,53) ve yerel ortalama (%2,85 ve %2,57) tüm 8/8 test sayfasında belirgin hata düşüşü sağlamıştır (Gauss AD + Otsu yumuşakta 7/8, belirginde 5/8 sayfada yerel ortalamadan daha düşük CER vermiştir).
 
@@ -977,7 +985,9 @@ for cond in ("dengeli", "hafif", "belirgin"):
         print(f"| {kosul_ad[cond]} | {yontem_ad[m]} | {c_s} | {w_s} |")
 ```
 
-**Çalışma süresi karşılaştırması.** Beş temel bölütleme yöntemi ile 1/4 ölçekte alt-örneklenmiş Gauss AD + Otsu çeşitlemesinin 30 kırpılmış gri düzey görüntü (2820 × 2935 piksel, 8,28 MP) üzerindeki bellek içi ikilileştirme süreleri @tbl-sure’da sunulmuştur. Küresel Otsu (4,3 ± 0,3 ms) ve toplamsal yerel ortalama (7,9 ± 0,2 ms) en hızlı yöntemlerdir. Arka plan tahminini 1/4 ölçekte ($\sigma = 25$) hesaplayan alt-örneklenmiş Gauss AD + Otsu (58,9 ± 1,2 ms), tam çözünürlüklü $601 \times 601$ Gauss AD + Otsu’ya (560,6 ± 29,4 ms) kıyasla 9,5 kat hızlanarak Morfolojik AD + Otsu (60,6 ± 4,5 ms) düzeyine inmiş ve değerlendirme setinde dört ondalıkta özdeş ortalama F1 puanları (dengeli 0,9915; yumuşak 0,9324; belirgin 0,9047) korumuştur; Sauvola ise 127,3 ± 13,4 ms gerektirmiştir. Tüm yöntemler tek bir yüksek çözünürlüklü sayfa için bir saniyenin altında çalışmaktadır.
+## İkilileştirme Çalışma Süresi Karşılaştırması
+
+Beş temel bölütleme yöntemi ile 1/4 ölçekte alt-örneklenmiş Gauss AD + Otsu çeşitlemesinin 30 kırpılmış gri düzey görüntü (2820 × 2935 piksel, 8,28 MP) üzerindeki bellek içi ikilileştirme süreleri @tbl-sure’da sunulmuştur. Küresel Otsu (4,3 ± 0,3 ms) ve toplamsal yerel ortalama (7,9 ± 0,2 ms) en hızlı yöntemlerdir. Arka plan tahminini 1/4 ölçekte ($\sigma = 25$) hesaplayan alt-örneklenmiş Gauss AD + Otsu (58,9 ± 1,2 ms), tam çözünürlüklü $601 \times 601$ Gauss AD + Otsu’ya (560,6 ± 29,4 ms) kıyasla 9,5 kat hızlanarak Morfolojik AD + Otsu (60,6 ± 4,5 ms) düzeyine inmiş ve değerlendirme setinde dört ondalıkta özdeş ortalama F1 puanları (dengeli 0,9915; yumuşak 0,9324; belirgin 0,9047) korumuştur; Sauvola ise 127,3 ± 13,4 ms gerektirmiştir. Tüm yöntemler tek bir yüksek çözünürlüklü sayfa için bir saniyenin altında çalışmaktadır.
 
 ```{python}
 #| label: tbl-sure
@@ -995,8 +1005,6 @@ for m in ("otsu", "yerel", "sauvola", "gauss_otsu", "gauss_otsu_ds4", "morph_ots
     rng_s = f"{tr_num(r['min_ms'], 1)}–{tr_num(r['max_ms'], 1)}"
     print(f"| {yontem_ad[m]} | {ms_s} | {med_s} | {rng_s} |")
 ```
-
-**Tanısal analizler ve hizalama duyarlılığı.** Bölüm 3.5’te tanımlanan beş tanısal ölçümün ($\sigma$ ızgarası duyarlılığı, aydınlık–gölgeli yarı-kesit Duyarlılığı, dengeli ışıkta 1–2 piksel kenar yanlış pozitif oranı, S05–S07 tam metin gövdesi Otsu eşik analizleri ve alt-piksel kayma duyarlılığı) ayrıntılı sayısal sonuçları Ek bölümündeki @tbl-ek-sigma ve @tbl-ek-tani’de raporlanmıştır. Özellikle belirgin yarı-sayfa gölgesinde, iki aydınlatma düzeltmeli Otsu yönteminde Duyarlılık aydınlık yarıda 0,777–0,783 iken gölgeli yarıda 0,917–0,948 düzeyinde kalmış; aynı koşulda 0,22 piksellik yapay kaydırmanın F1 üzerindeki düşüşü 0,0027–0,0049 aralığında ölçülmüştür. Bu tanısal bulguların yöntem mekanizmaları ve ölçüm güvenilirliği açısından yorumları Bölüm 5.1 ve 5.3’te ele alınmıştır.
 
 # Tartışma
 
