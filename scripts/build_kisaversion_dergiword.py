@@ -732,17 +732,22 @@ def build_docx():
             "intermediate masks were not exported."
         )
         b.body_p(
+            "Local mean and Sauvola also produced similarly low CER values under shadow. Therefore, "
+            "the observed gain may not be unique to illumination correction; it may represent a "
+            "shared success pattern among approaches that adapt to uneven illumination."
+        )
+        b.body_p(
             "The balanced-light control confirms that illumination correction does not degrade average "
             "OCR on unshadowed pages (grayscale 6.13%, Otsu 6.01%, Gaussian 1.74%). However, "
             "uncorrected Otsu's high balanced-light errors on both low-density S05 (22.77% CER; BG "
             "range 139–215, ratio 1.55; `data/dataset_manifest.csv` in the open repository) and "
-            "dense-text S04 (15.68% CER) indicate that global Otsu is sensitive to page "
+            "tight-layout S04 (15.68% CER) indicate that global Otsu is sensitive to page "
             "characteristics (ink density, spacing, and background variation) even under balanced "
             "light; because the global threshold depends on the cropped region's histogram, results "
             "may vary under alternative crop frames (not tested in this study). Although the "
             "class-imbalance explanation is "
             "consistent with classical Otsu behavior on S05 (Kittler & Illingworth, 1985), it does "
-            "not account for dense-text S04, and this observation was not tested by controlled "
+            "not account for tight-layout S04, and this observation was not tested by controlled "
             "manipulation. Conversely, higher balanced-light error on mixed-size "
             "S10 (Gaussian 9.69% vs. Otsu 5.64%) shows that normalization is not universally superior "
             "on unshadowed layouts."
