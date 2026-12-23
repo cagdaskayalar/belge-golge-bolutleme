@@ -86,7 +86,7 @@ def levenshtein(seq_a, seq_b) -> int:
 
 
 def estimate_deskew_angle(gray_ref: np.ndarray) -> float:
-    """Estimate fixed page skew angle in [-3, +3] deg from balanced-light reference."""
+    """Estimate fixed page skew angle in [-3, +3] deg from the input image."""
     bg = cv2.GaussianBlur(gray_ref, (0, 0), GAUSS_SIGMA).astype(np.float32) + 1.0
     nm = cv2.normalize(
         gray_ref.astype(np.float32) / bg, None, 0, 255, cv2.NORM_MINMAX
