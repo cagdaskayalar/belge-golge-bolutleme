@@ -196,7 +196,7 @@ Burada $N_c$ kaynak metindeki toplam karakter sayısıdır (ekleme hataları bas
 
 **Birincil ve ikincil istatistiksel testler.** Çalışmanın tek birincil hipotezi, *Gauss AD + Otsu’nun doğrudan gri düzey girdisine göre CER’i düşürdüğü* iddiasıdır. Bu hipotez yumuşak gölge ve belirgin gölge koşullarında $n = 8$ eşleştirilmiş test sayfası üzerinde **iki yönlü kesin Wilcoxon işaretli sıra testi** [@wilcoxon1945] ile sınanmıştır. İki birincil test için Bonferroni düzeltmeli anlamlılık eşiği $\alpha = 0{,}05 / 2 = 0{,}025$ olarak belirlenmiştir (sıfır fark bulunmayan $n = 8$ çiftte ulaşılabilecek en küçük iki yönlü kesin $p$ değeri $2/2^8 = 0{,}0078$’dir). Etki büyüklüğü olarak ortalama fark, ham medyan fark, 36 Walsh çift ortalamasının ortancası olan **Hodges–Lehmann (HL) tahmini** [@hodges1963] ve ortalama fark için 10.000 yeniden örneklemeli (`seed = 42`) **%95 yüzdelik bootstrap güven aralığı (GA)** raporlanmıştır [@efron1979]. Küçük örneklemde ($n = 8$) yüzdelik bootstrap aralıklarının kapsama olasılığı hedef düzeyden sapabileceğinden bu aralıklar ihtiyatla yorumlanmalıdır [@hesterberg2015].
 
-**İkincil analizler ve uygulama ortamı.** Gauss AD + Otsu’nun düzeltmesiz Otsu’ya karşı farkları, Morfolojik AD + Otsu’nun gri düzey ve Otsu’ya karşı farkları ile dengeli ışık kontrolü **ikincil (keşfedici)** analizler olarak sunulmuştur. Bu çalışmada Gauss ile morfolojik kestirim arasında “hangisinin daha iyi olduğu” yönünde bir üstünlük sınaması yapılmamıştır. Küçük örneklem ($n = 8$) nedeniyle tüm çıkarımsal sonuçlar keşfedici nitelikte yorumlanmalıdır. Deneyler Python 3.12, OpenCV 5.0.0, NumPy 2.5.4 [@harris2020], Pandas 3.1.0 [@mckinney2010], Matplotlib 3.11.2 [@hunter2007], Pillow 13.0.0 ve `pytesseract` 0.3.13 ortamında yürütülmüştür.
+**İkincil analizler ve uygulama ortamı.** Gauss AD + Otsu’nun düzeltmesiz Otsu’ya karşı farkları, Morfolojik AD + Otsu’nun gri düzey ve Otsu’ya karşı farkları ile dengeli ışık kontrolü **ikincil (keşfedici)** analizler olarak sunulmuştur. Bu çalışmada Gauss ile morfolojik kestirim arasında “hangisinin daha iyi olduğu” yönünde bir üstünlük sınaması yapılmamıştır. Deneyler Python 3.12, OpenCV 5.0.0, NumPy 2.5.4 [@harris2020], Pandas 3.1.0 [@mckinney2010], Matplotlib 3.11.2 [@hunter2007], Pillow 13.0.0 ve `pytesseract` 0.3.13 ortamında yürütülmüştür.
 
 # Bulgular
 
@@ -252,7 +252,7 @@ Yerel eşikleme yöntemleri yalnızca ikincil, keşfedici karşılaştırmalar o
 
 @tbl-istatistik incelendiğinde, aydınlatma düzeltmesinin yalnızca Tesseract’ın dahili gri düzey eşiklemesine karşı değil, harici **düzeltmesiz küresel Otsu** girdisine karşı da benzer bir düşüş sağladığı görülmektedir. Yumuşak gölgede Gauss AD + Otsu, harici Otsu’ya (%64,29 ± 26,70) kıyasla ortalama −62,33 yp (8/8 sayfa, _p_ = 0,0078); belirgin gölgede (%46,35 ± 1,60) ise ortalama −43,85 yp (8/8 sayfa, _p_ = 0,0078) daha düşük CER üretmiştir.
 
-Arka plan kestirimini Gauss yerine **morfolojik kapanma** ile gerçekleştirmek de aynı örüntüyü tekrarlamıştır: Morfolojik AD + Otsu ortalama CER’i yumuşak gölgede **%2,98 ± 3,20**’ye, belirgin gölgede **%3,16 ± 4,28**’e indirerek her iki koşulda hem gri düzey hem düzeltmesiz Otsu girdilerini **8/8** sayfada geride bırakmıştır (tüm ikincil çiftlerde _p_ = 0,0078). Bu sonuç, gözlenen büyük OCR iyileşmesinin tek bir süzgeç seçimine özgü olmadığını desteklemektedir. Gauss ile morfolojik kapanma arasındaki küçük betimleyici farklar için bu çalışmada bir üstünlük sınaması veya yorumu yapılmamıştır.
+Arka plan kestirimini Gauss yerine **morfolojik kapanma** ile gerçekleştirmek de aynı örüntüyü tekrarlamıştır: Morfolojik AD + Otsu ortalama CER’i yumuşak gölgede **%2,98 ± 3,20**’ye, belirgin gölgede **%3,16 ± 4,28**’e indirerek her iki koşulda hem gri düzey hem düzeltmesiz Otsu girdilerini **8/8** sayfada geride bırakmıştır (tüm ikincil çiftlerde _p_ = 0,0078). Bu sonuç, gözlenen büyük OCR iyileşmesinin tek bir süzgeç seçimine özgü olmadığını desteklemektedir.
 
 ```{python}
 #| label: tbl-istatistik
@@ -323,8 +323,8 @@ Bu tek cihazlı (iPhone 11), sabit dik düzenekli ve sekiz test sayfalı keşfed
 
 ```{=typst}
 #v(0.4em)
-#set par(leading: 0.46em, spacing: 0.46em)
-#set text(size: 8.8pt)
+#set par(leading: 0.43em, spacing: 0.43em)
+#set text(size: 8.4pt)
 ```
 
 ::: {#refs}

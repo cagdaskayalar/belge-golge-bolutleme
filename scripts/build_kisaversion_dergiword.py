@@ -528,8 +528,7 @@ def build_docx():
             "**Secondary checks and software environment.** Gaussian IC vs. uncorrected Otsu, "
             "Morphological IC vs. grayscale and Otsu, and the balanced-light single-image control are "
             "reported as **secondary (exploratory)** checks. No superiority test between Gaussian and "
-            "morphological estimators is performed. Because of the small sample size (*n* = 8), all "
-            "inferential results should be interpreted as exploratory. Experiments ran in Python 3.12, "
+            "morphological estimators is performed. Experiments ran in Python 3.12, "
             "OpenCV 5.0.0, NumPy 2.5.4 (Harris et al., 2020), Pandas 3.1.0 (McKinney, 2010), "
             "Matplotlib 3.11.2 (Hunter, 2007), Pillow 13.0.0, and `pytesseract` 0.3.13."
         )
@@ -636,8 +635,7 @@ def build_docx():
             "Morphological IC + Otsu reduced mean CER to **2.98 ± 3.20%** (soft) and **3.16 ± 4.28%** "
             "(sharp), improving over both grayscale and uncorrected Otsu on **8/8** pages (*p* = 0.0078 "
             "across all secondary pairs). This supports that the large OCR gain does not depend on a "
-            "single background-estimation filter. No superiority test or claim is made between "
-            "Gaussian and morphological estimators."
+            "single background-estimation filter."
         )
 
         role_en = {"birincil": "Primary", "ikincil": "Secondary"}
