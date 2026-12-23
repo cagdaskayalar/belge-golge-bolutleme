@@ -26,7 +26,7 @@ Ayrıca tam metin gövdesi OCR değerlendirmelerinde (Tesseract 5.4.0, sözlüks
 .
 ├── makale.qmd                  # Tüm deneyleri canlı çalıştıran Quarto (Typst + Python) kaynağı
 ├── makale.pdf                  # Derlenmiş makale çıktısı (28 sayfa)
-├── references.bib              # 24 doğrulanmış akademik kaynak (BibTeX)
+├── references.bib              # 25 doğrulanmış akademik kaynak (BibTeX)
 ├── apa.csl                     # APA kaynakça stili (CSL)
 ├── reference.docx              # İsteğe bağlı DOCX dışa aktarma şablonu
 ├── requirements.txt            # Sabitlenmiş Python kütüphane sürümleri (scipy gerekmez)
