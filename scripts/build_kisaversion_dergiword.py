@@ -69,7 +69,7 @@ REFERENCES_SHORT_APA7: list[tuple[list[tuple[str, str]], str | None]] = [
     ([("n", "Sezgin, M., & Sankur, B. (2004). Survey over image thresholding techniques and quantitative performance evaluation. "), ("i", "Journal of Electronic Imaging, 13"), ("n", "(1), 146–165. ")], "https://doi.org/10.1117/1.1631315"),
     ([("n", "Smith, R. (2007). An overview of the Tesseract OCR engine. In "), ("i", "Ninth International Conference on Document Analysis and Recognition (ICDAR 2007)"), ("n", " (pp. 629–633). IEEE. ")], "https://doi.org/10.1109/ICDAR.2007.4376991"),
     ([("n", "Souibgui, M. A., & Kessentini, Y. (2022). DE-GAN: A conditional generative adversarial network for document enhancement. "), ("i", "IEEE Transactions on Pattern Analysis and Machine Intelligence, 44"), ("n", "(3), 1180–1191. ")], "https://doi.org/10.1109/TPAMI.2020.3022406"),
-    ([("n", "Tesseract OCR Project. (2024). "), ("i", "Tesseract OCR 5.4.0 documentation: Improving the quality of the output"), ("n", " [Software documentation]. ")], "https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html"),
+    ([("n", "Tesseract OCR Contributors. (n.d.). "), ("i", "Improving the quality of the output"), ("n", ". Tesseract User Manual. Retrieved December 23, 2026, from ")], "https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html"),
     ([("n", "Wilcoxon, F. (1945). Individual comparisons by ranking methods. "), ("i", "Biometrics Bulletin, 1"), ("n", "(6), 80–83. ")], "https://doi.org/10.2307/3001968"),
 ]
 
@@ -320,7 +320,8 @@ def build_docx():
             "Otsu?* To answer it without relying on pixel-level reference masks or image registration, "
             "we use a **reference-free single-image** evaluation pipeline directly on raw shadowed "
             "photographs. By anchoring measurement directly to the original printed source text, "
-            "this design removes dependence on pixel-level reference-mask quality."
+            "this design eliminates dependence on reference-mask quality during evaluation; "
+            "reference masks were used solely for parameter selection on development pages."
         )
         b.body_p(
             "No novel algorithm is claimed here. The core contribution is a transparent, open-data, "
@@ -450,9 +451,9 @@ def build_docx():
         b.body_p("Four OCR inputs were generated for each cropped test image *I*(*x*, *y*):")
         b.list_item(
             "The cropped grayscale image was passed directly to Tesseract 5.4.0 without external "
-            "binarization. According to the Tesseract 5.4.0 documentation, the default internal "
+            "binarization. According to the Tesseract User Manual, the default internal "
             "binarizer is Otsu (`thresholding_method = 0`; the engine also provides "
-            "`1 = LeptonicaOtsu` and `2 = Sauvola`; Tesseract OCR Project, 2024). In this study, "
+            "`1 = LeptonicaOtsu` and `2 = Sauvola`; Tesseract OCR Contributors, n.d.). In this study, "
             "direct grayscale represents the default Otsu setting.",
             label="1. Direct Grayscale (Baseline):",
         )
@@ -480,17 +481,21 @@ def build_docx():
         )
         b.equation()
         b.body_p(
-            "Scale parameters (*σ* = 100, *r* = 20) were selected on development pages (S01–S02) "
-            "to maximize mean ROI pixel F1 against a reference mask automatically generated from "
-            "the balanced-light capture via polynomial background flattening and Otsu thresholding "
-            "(*σ* ∈ {25, 35, 45, 60, 80, 100, 130}; *r* ∈ {15, 20, 25, 30, 40, 50}), without "
-            "direct optimization on OCR CER, and were held constant on test pages (S03–S10)."
+            "For parameter selection on development pages (S01–S02), a fixed region of interest "
+            "(ROI, 1880 px wide, centered on the shadow transition boundary and spanning three to "
+            "four full lines of text) and pixel F1 (the harmonic mean of precision and recall with "
+            "ink pixels treated as the positive class) were used. Scale parameters (*σ* = 100, "
+            "*r* = 20) were selected to maximize mean ROI pixel F1 against a reference mask "
+            "automatically generated from the balanced-light capture via polynomial background "
+            "flattening and Otsu thresholding (*σ* ∈ {25, 35, 45, 60, 80, 100, 130}; "
+            "*r* ∈ {15, 20, 25, 30, 40, 50}), without direct optimization on OCR CER, and were "
+            "held constant on test pages (S03–S10)."
         )
 
         b.h2("Evaluation Pipeline and Statistical Analysis")
         b.body_p(
             "**Reference-free single-image pipeline.** All test images (S03–S10) were processed without "
-            "balanced-light references or homography alignment. A fixed generic crop (2820 × 2935 px) "
+            "unshadowed reference captures or inter-image alignment. A fixed generic crop (2820 × 2935 px) "
             "removed the top ID strip and outer margins. Residual page tilt was estimated directly from "
             "each photograph using horizontal projection-profile variance and applied identically to "
             "all four OCR inputs of that image."
@@ -702,9 +707,9 @@ def build_docx():
             "comparable drop achieved with morphological closing (2.98%/3.16% CER) is consistent with "
             "this explanation. Because division and min–max rescaling were not ablated separately, "
             "gains reflect the full normalization pipeline rather than division alone. Direct "
-            "grayscale failure aligns with the Tesseract 5.4.0 documentation stating that Otsu "
-            "(`thresholding_method = 0`) is the default internal binarizer (Tesseract OCR Project, "
-            "2024), though internal "
+            "grayscale failure aligns with the Tesseract User Manual stating that Otsu "
+            "(`thresholding_method = 0`) is the default internal binarizer (Tesseract OCR "
+            "Contributors, n.d.), though internal "
             "intermediate masks were not exported."
         )
         b.body_p(
@@ -816,8 +821,8 @@ def build_docx():
             space_after=4,
         )
         b.body_p(
-            "**Data and Code Availability:** The 30-image dataset, source texts, OCR and statistics "
-            "scripts, and CSV outputs are openly available at "
+            "**Data and Code Availability:** The 30-image dataset, source texts, development "
+            "reference masks, OCR and statistics scripts, and CSV outputs are openly available at "
             "https://github.com/cagdaskayalar/belge-golge-bolutleme.",
             space_after=4,
         )

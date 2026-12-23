@@ -51,8 +51,10 @@ girdisine ve düzeltmesiz küresel Otsu’ya göre düşürür mü?* Soruyu
 sınamak amacıyla piksel düzeyinde referans maske veya görüntü hizalama
 gerektirmeyen, doğrudan ham gölgeli fotoğraflar üzerinde çalışan bir
 **referanssız tekil çekim** değerlendirme hattı kullanılmıştır. Bu
-tasarım, ölçümü doğrudan özgün basılı kaynak metne dayandırarak piksel
-düzeyinde referans maske kalitesine bağımlılığı ortadan kaldırmaktadır.
+tasarım, ölçümü doğrudan özgün basılı kaynak metne dayandırarak
+değerlendirme aşamasında referans maske kalitesine bağımlılığı ortadan
+kaldırmaktadır; referans maskeler yalnızca geliştirme sayfalarında
+parametre seçimi için kullanılmıştır.
 
 Çalışma yeni bir algoritma önerme iddiası taşımamaktadır. Temel katkı,
 aynı basılı sayfaların dengeli ışık ve iki farklı gölge düzeneğindeki
@@ -178,11 +180,11 @@ Her kırpılmış test görüntüsü $I(x, y)$ için dört OCR girdisi
 
 1.  **Doğrudan Gri Düzey (Temel Koşul):** Herhangi bir harici
     ikilileştirme uygulanmaksızın gri düzey görüntü doğrudan Tesseract
-    5.4.0’a verilmiştir. Tesseract 5.4.0 belgelerine göre varsayılan
-    dahili ikilileştirme Otsu’dur (`thresholding_method = 0`; motor
-    ayrıca `1 = LeptonicaOtsu` ve `2 = Sauvola` seçeneklerini sunar)
-    (Tesseract OCR Project, 2024). Bu çalışmada doğrudan gri düzey
-    koşulu varsayılan Otsu ayarını temsil eder.
+    5.4.0’a verilmiştir. Tesseract kılavuzuna göre varsayılan dahili
+    ikilileştirme Otsu’dur (`thresholding_method = 0`; motor ayrıca
+    `1 = LeptonicaOtsu` ve `2 = Sauvola` seçeneklerini sunar) (Tesseract
+    OCR Contributors, t.y.). Bu çalışmada doğrudan gri düzey koşulu
+    varsayılan Otsu ayarını temsil eder.
 2.  **Düzeltmesiz Küresel Otsu:** Görüntü histogramının sınıflar arası
     varyansını maksimize eden tek bir eşik $T_{\text{Otsu}}$ belirlenip
     pikseller metin (1) veya arka plan (0) olarak sınıflandırılmıştır
@@ -212,10 +214,14 @@ $$R_G(x, y) = \frac{I(x, y)}{\hat{L}_G(x, y) + \varepsilon}, \qquad I_{\text{dü
 
 $$R_M(x, y) = \frac{I(x, y)}{(I \bullet S_r)(x, y) + \varepsilon}, \qquad I_{\text{düz},M}(x, y) = 255 \cdot \frac{R_M(x, y) - \min(R_M)}{\max(R_M) - \min(R_M)}$$
 
-Ölçek parametreleri ($\sigma = 100$, $r = 20$), geliştirme sayfalarında
-(S01–S02) dengeli ışık görüntüsünden polinom arka plan düzleştirme ve
-Otsu ile otomatik üretilmiş bir referans maskeye göre ortalama ROI
-piksel F1’ini en yüksek yapan değerler olarak seçilmiş
+Geliştirme sayfalarında (S01–S02) parametre seçimi için gölge geçiş
+sınırını ortalayan ve üç–dört tam metin satırını kapsayan sabit bir
+inceleme kesiti (ROI, 1880 piksel genişliğinde) ile harf piksellerinin
+pozitif sınıf kabul edildiği kesinlik–duyarlılık harmonik ortalaması
+(piksel F1 puanı) kullanılmıştır. Ölçek parametreleri ($\sigma = 100$,
+$r = 20$), dengeli ışık görüntüsünden polinom arka plan düzleştirme ve
+Otsu ile otomatik üretilmiş referans maskeye göre ortalama ROI piksel
+F1’ini en yüksek yapan değerler olarak seçilmiş
 ($\sigma \in \{25, 35, 45, 60, 80, 100, 130\}$;
 $r \in \{15, 20, 25, 30, 40, 50\}$), doğrudan OCR CER üzerinden
 eniyilenmemiş ve değerlendirme setinde (S03–S10) değiştirilmeden
@@ -224,7 +230,7 @@ uygulanmıştır.
 ## Değerlendirme Hattı ve İstatistiksel Analiz
 
 **Referanssız tekil çekim hattı.** Tüm test görüntüleri (`S03–S10`)
-dengeli ışık referansına veya homografi hizalamasına hiç başvurulmadan
+gölgesiz çekime veya görüntüler arası hizalamaya başvurulmadan
 işlenmiştir. Üstteki sayfa kimlik şeridini ve dış kenar boşluklarını
 çıkarmak için tüm ham karelere aynı sabit kırpma (`2820 × 2935` piksel)
 uygulanmıştır. Küçük çekim eğimini düzeltmek amacıyla eğim açısı
@@ -429,10 +435,10 @@ CER) ile de tutarlıdır. Ancak bu çalışmada bölme işlemi ile min–maks
 ölçekleme adımını birbirinden ayıran bir ablasyon deneyi
 yapılmadığından, gözlenen kazanım tek başına bölmeye değil normalizasyon
 hattının tamamına atfedilmelidir. Ayrıca doğrudan gri düzey girdinin
-neden başarısız olduğu, Tesseract 5.4.0 belgelerinde varsayılan dahili
+neden başarısız olduğu, Tesseract kılavuzunda varsayılan dahili
 ikilileştirmenin Otsu (`thresholding_method = 0`) olduğunun
-belirtilmesiyle uyumludur (Tesseract OCR Project, 2024); ancak motor içi
-ara maske ayrıca dışa aktarılıp incelenmemiştir.
+belirtilmesiyle uyumludur (Tesseract OCR Contributors, t.y.); ancak
+motor içi ara maske ayrıca dışa aktarılıp incelenmemiştir.
 
 Dengeli ışık kontrolü, aydınlatma düzeltmesinin gölgesiz fotoğraflarda
 ortalama hata oranını artırmadığını göstermektedir (gri %6,13, Otsu
@@ -529,9 +535,10 @@ analiz kodlarının geliştirilmesi, deneylerin yürütülmesi ve makale
 metninin yazımına eşit katkı sağlamıştır.
 
 **Veri ve Kod Erişilebilirliği:** Veri seti (30 görüntü), kaynak
-metinler, OCR ve istatistik betikleri ile CSV çıktıları açık erişimli
-olarak `https://github.com/cagdaskayalar/belge-golge-bolutleme`
-adresinde paylaşılmıştır.
+metinler, geliştirme referans maskeleri, OCR ve istatistik betikleri ile
+CSV çıktıları açık erişimli olarak
+`https://github.com/cagdaskayalar/belge-golge-bolutleme` adresinde
+paylaşılmıştır.
 
 # Kaynakça
 
@@ -579,6 +586,6 @@ adresinde paylaşılmıştır.
 
 - Souibgui, M. A., & Kessentini, Y. (2022). DE-GAN: A conditional generative adversarial network for document enhancement. *IEEE Transactions on Pattern Analysis and Machine Intelligence*, *44*(3), 1180-1191. <https://doi.org/10.1109/TPAMI.2020.3022406>
 
-- Tesseract OCR Project. (2024). *Tesseract OCR 5.4.0 documentation: Improving the quality of the output*. Software documentation and release 5.4.0. <https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html>
+- Tesseract OCR Contributors. (t.y.). *Improving the quality of the output*. Tesseract User Manual. Erişim tarihi: 23 Aralık 2026, https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html.
 
 - Wilcoxon, F. (1945). Individual comparisons by ranking methods. *Biometrics Bulletin*, *1*(6), 80-83. <https://doi.org/10.2307/3001968>
