@@ -103,7 +103,7 @@ jupyter: python3
   #set par(leading: 0.37em, justify: true)
   #align(center)[#text(size: 10.5pt,weight: "semibold")[Özet] #h(0.8em)]
 
-  *Amaç:* Akıllı telefonla çekilen basılı belge görüntülerinde aydınlatma ve gölge düzeneklerinin küresel Otsu eşiklemesine etkisini ve aydınlatma düzeltmesinin piksel bölütleme ile maskeden bağımsız optik karakter tanıma (OCR) başarımına katkısını nicel olarak incelemek. *Yöntem:* 10 basılı A4 sayfası dengeli ışıkta, düşük ışıklı yumuşak gölgede ve belirgin yarı sayfa gölgesinde çekilmiştir (30 görüntü). Dengeli referansa hizalanmış görüntülerde beş yöntem (küresel Otsu, toplamsal yerel ortalama, Sauvola, Gauss ve morfolojik kapanma destekli Otsu) iki geliştirme sayfasında ayarlanıp sekiz test sayfasında (24 görüntü) değerlendirilmiştir. Ölçümler üç koşulda özdeş gölge sınırı kesitlerinde (ROI) sayfa ortalamalı F1 ve tam metin gövdesinde doğrudan gri düzey temel koşulunu içeren sözlüksüz Tesseract 5.4.0 ile hesaplanan karakter hata oranı (CER) üzerinden yapılmış; referans hizalamasına bağımlılık 16 gölgeli fotoğrafta ayrı tekil çekim OCR kontrolüyle sınanmıştır. *Bulgular:* Küresel Otsu’nun ortalama F1 puanı dengeli ışıkta 0,918’den yumuşak gölgede 0,493’e, belirgin gölgede 0,338’e düşmüştür. Gauss düzeltmesi F1’i sırasıyla 0,991, 0,932 ve 0,905’e yükselterek Otsu’yu her iki gölge düzeneğinde 8/8 sayfada geride bırakmıştır (dengeli ışıkta ise Otsu tabanlı referans maskeyle daha yüksek tutarlılık sağlamış; medyan fark +0,017, ortalama artış S05 kaynaklıdır); yerel ortalama 0,966, 0,935 ve 0,941 F1 üretmiştir (Sauvola ve morfolojik kapanma da gölgede 0,907–0,936 aralığında benzer F1 sağlamıştır). Gölgede (yumuşak/belirgin) OCR CER değerleri gri düzeyde %63,03/%44,93 ve Otsu’da %59,45/%46,00 iken Gauss ile %2,18/%2,09’a, yerel ortalamayla %2,26/%1,52’ye inmiştir. Referanssız tekil çekim kontrolünde de Gauss doğrudan gri düzeye göre 8/8 sayfada CER’i azaltmıştır (%57,93/%44,92 → %1,96/%2,50). 24 iş parçacıklı masaüstü CPU’da bellek içi ortalama ikilileştirme süresi yerel ortalamada 7,9 ms, 1/4 ölçekli Gauss’ta 58,9 ms (tam çözünürlükle üç ondalıkta eşit F1), morfolojik kapanmada 60,6 ms ve tam çözünürlüklü Gauss’ta 560,6 ms ölçülmüştür. *Sonuç:* Bu kontrollü deneyde yalın aydınlatma düzeltmesi, gölge düzeneklerinde ve düşük yoğunluklu tek bir sayfada (S05) ROI Otsu bölütlemesini, gölgede ise aynı sabit dik düzenekteki referanssız tekil çekim kontrolü dâhil OCR doğruluğunu belirgin biçimde iyileştirmektedir. Tek eşik gerektiğinde 1/4 ölçekli Gauss (58,9 ms) ile morfolojik kapanma (60,6 ms) hızlı seçenekler sunmakta; 1/4 ölçekli Gauss yumuşak gölgede tek sayfa (S07) kaynaklı daha düşük (%1,41 vs. %2,18), hizalanmış belirgin gölgede başlıca iki sayfa kaynaklı daha yüksek (%3,15 vs. %2,09), tekil çekim belirgin gölgede ise neredeyse özdeş (%2,53 vs. %2,50) CER üretmektedir. Tek eşik gerekmiyorsa yerel ortalama test edilen masaüstü ortamında çok daha hızlı çalışmakta ve belirgin gölgede daha yüksek ROI F1 üretmektedir; ancak iyileştirilmiş yöntemler arası OCR farkları (sıkışık ve orta-sıkışık sayfalardaki tekil çekim sıçramaları dâhil) sayfalara göre değişmektedir.
+  *Amaç:* Akıllı telefonla çekilen basılı belge görüntülerinde gölge düzeneklerinin küresel Otsu eşiklemesine etkisini ve aydınlatma düzeltmesinin bölütleme ile optik karakter tanıma (OCR) başarımına katkısını incelemek. *Yöntem:* Tek cihazla (iPhone 11) sabit dik düzenekte 10 A4 sayfası dengeli ışık, yumuşak gölge ve belirgin yarı sayfa gölgesinde çekilmiştir (30 görüntü). Beş yöntem (Otsu, yerel ortalama, Sauvola, Gauss ve morfolojik kapanma destekli Otsu) 2 geliştirme sayfasında ayarlanıp 8 test sayfasında (24 görüntü; _n_ = 8, keşfedici analiz) değerlendirilmiştir. Değerlendirme, polinom düzleştirme + Otsu ile otomatik üretilen referans maskelere karşı gölge sınırı kesitlerinde (ROI) F1, sözlüksüz Tesseract 5.4.0 karakter hata oranı (CER) ve 16 gölgeli fotoğrafta referanssız tekil çekim OCR kontrolüyle yapılmıştır. *Bulgular:* Otsu ortalama F1’i 0,918’den (dengeli) 0,493 (yumuşak) ve 0,338’e (belirgin gölge) düşmüştür. Gauss düzeltmesi F1’i 0,991, 0,932 ve 0,905’e çıkarmış (her iki gölgede 8/8; dengeli ışıkta medyan +0,017, artış S05 kaynaklı); yerel ortalama 0,966, 0,935 ve 0,941 (belirginde 8/8 üstünlük), Sauvola ve morfolojik kapanma gölgede 0,907–0,936 F1 vermiştir. Yumuşak/belirgin gölgede CER gri düzeyde %63,03/%44,93 ve Otsu’da %59,45/%46,00 iken Gauss ile %2,18/%2,09’a, yerel ortalamayla %2,26/%1,52’ye inmiş; iyileştirilmiş yöntemler arası OCR farkları keşfedici testlerde istatistiksel olarak ayrışmamıştır. Tekil çekimde de Gauss 8/8 sayfada CER’i düşürmüştür (%57,93/%44,92 → %1,96/%2,50). OpenCV 5.0’da (24 iş parçacıklı masaüstü CPU) bellek içi süre yerel ortalamada 7,9 ms, 1/4 ölçekli Gauss’ta 58,9 ms (üç ondalıkta eşit F1), morfolojik kapanmada 60,6 ms ve tam Gauss’ta 560,6 ms’dir. *Sonuç:* Yalın aydınlatma düzeltmesi, gölgelerde (ve dengeli ışıkta düşük yoğunluklu tek sayfa S05’te) ROI Otsu bölütlemesini ve sabit dik düzenekteki tekil çekim dâhil gölge OCR doğruluğunu belirgin biçimde iyileştirmektedir. Tek eşik gerektiğinde 1/4 ölçekli Gauss (hizalanmış belirginde %3,15’e karşı %2,09 CER) ile morfolojik kapanma hızlı seçeneklerdir; gerekmiyorsa yerel ortalama daha hızlıdır ve belirgin gölgede daha yüksek F1 sunar, ancak iyileştirilmiş yöntemler arası OCR farkları sayfalara göre değişmektedir.
 
   #v(0.20em)
   #text(weight: "semibold")[Anahtar Kelimeler:] Metin bölütleme, belge binarizasyonu, gölge, aydınlatma düzeltmesi, Otsu eşikleme, yerel eşikleme, Sauvola, morfolojik kapanma, akıllı telefon, OCR.
@@ -118,7 +118,7 @@ jupyter: python3
   #v(0.14em)
   #align(center)[#text(size: 10.5pt,weight: "semibold")[Abstract] #h(0.8em)]
 
-  *Purpose:* To evaluate how lighting and shadow setups affect global Otsu thresholding in smartphone-captured printed text images and how illumination correction impacts pixel segmentation and mask-independent optical character recognition (OCR). *Method:* Ten printed A4 pages were captured under balanced light, low-light soft shadow, and sharp half-page shadow (30 images). On balanced-reference aligned images, five methods (global Otsu, additive local mean, Sauvola, and Gaussian- or morphological-corrected Otsu) were tuned on two development pages and tested on eight pages (24 images). Evaluation used page-averaged F1 on identical per-page shadow-boundary ROIs across all setups and full-text-body dictionary-disabled Tesseract 5.4.0 Character Error Rate (CER) with a direct grayscale baseline; reference dependence was checked via separate reference-free single-image OCR (under the same fixed perpendicular setup) on the 16 shadowed test photos. *Results:* Global Otsu mean F1 fell from 0.918 (balanced) to 0.493 (soft) and 0.338 (sharp shadow). Full-resolution Gaussian correction raised F1 to 0.991, 0.932, and 0.905, outperforming Otsu on 8/8 pages under both shadow setups (and matching Otsu-derived reference masks more closely under balanced light, median gain +0.017, mean driven by S05); local mean achieved 0.966, 0.935, and 0.941 (Sauvola and morphological correction showed comparable shadow F1 of 0.907–0.936). Under soft/sharp shadows, OCR CER fell from 63.03%/44.93% (grayscale) and 59.45%/46.00% (Otsu) to 2.18%/2.09% (Gaussian) and 2.26%/1.52% (local mean). In the reference-free single-image check, Gaussian correction similarly cut CER relative to direct grayscale on 8/8 pages (57.93%/44.92% to 1.96%/2.50%). In-memory mean binarization runtime on a 24-thread desktop CPU was 7.9 ms (local mean), 58.9 ms (1/4-scale Gaussian, matching full-resolution F1 to three decimals), 60.6 ms (morphological), and 560.6 ms (full-resolution Gaussian). *Conclusion:* In this controlled study, simple illumination correction markedly improves ROI Otsu segmentation under shadows (and on one low-density page (S05) under balanced light) and shadow OCR accuracy, including in a reference-free single-image check under the same fixed perpendicular setup. When a global threshold is needed, 1/4-scale Gaussian (58.9 ms) and morphological closing (60.6 ms) offer comparable fast options; 1/4-scale Gaussian yields lower descriptive soft-shadow mean CER driven by one page (S07; 1.41% vs. 2.18%), higher aligned sharp-shadow mean CER driven primarily by two pages (3.15% vs. 2.09%), and nearly identical reference-free single-image sharp-shadow CER (2.53% vs. 2.50%). When a single threshold is unnecessary, additive local mean is substantially faster in the tested desktop setup and achieves higher sharp-shadow ROI F1, while OCR differences among improved methods (including single-image spikes on tight and semi-tight layouts) vary across pages.
+  *Purpose:* To examine how shadow setups affect global Otsu thresholding in smartphone-captured printed text images and how illumination correction improves segmentation and optical character recognition (OCR). *Method:* Ten A4 pages were captured (iPhone 11, fixed perpendicular setup) under balanced light, soft shadow, and sharp half-page shadow (30 images). Five methods (Otsu, local mean, Sauvola, Gaussian- and morphological-corrected Otsu) were tuned on 2 development pages and tested on 8 pages (24 images; _n_ = 8, exploratory analysis) using shadow-boundary ROI F1 against automatically generated reference masks (polynomial flattening + Otsu), dictionary-disabled Tesseract 5.4.0 Character Error Rate (CER), and reference-free single-image OCR on the 16 shadowed photos. *Results:* Otsu mean F1 fell from 0.918 (balanced) to 0.493 (soft) and 0.338 (sharp). Full-resolution Gaussian correction reached 0.991, 0.932, and 0.905 (8/8 under both shadows; balanced median +0.017, mean driven by S05); local mean reached 0.966, 0.935, and 0.941 (8/8 over IC + Otsu in sharp shadow), while Sauvola and morphological correction achieved 0.907–0.936 shadow F1. Under soft/sharp shadows, CER fell from 63.03%/44.93% (grayscale) and 59.45%/46.00% (Otsu) to 2.18%/2.09% (Gaussian) and 2.26%/1.52% (local mean); improved-method OCR differences did not separate statistically in exploratory tests. Single-image Gaussian similarly cut CER on 8/8 pages (57.93%/44.92% to 1.96%/2.50%). In OpenCV 5.0 (24-thread desktop CPU), runtimes averaged 7.9 ms (local mean), 58.9 ms (1/4-scale Gaussian, matching F1 to three decimals), 60.6 ms (morphological), and 560.6 ms (full Gaussian). *Conclusion:* Simple illumination correction markedly improves ROI Otsu segmentation under shadows (and, on one low-density page, S05, under balanced light) as well as shadow OCR accuracy, including reference-free single-image OCR under the same fixed setup. For global thresholding, 1/4-scale Gaussian (aligned sharp CER 3.15% vs. 2.09%) and morphological closing are fast options; otherwise, local mean is faster with higher sharp-shadow F1, while improved-method OCR differences vary by page.
 
   #v(0.20em)
   #text(weight: "semibold")[Keywords:] text segmentation, document binarization, shadow, illumination correction, Otsu thresholding, local thresholding, Sauvola, morphological closing, smartphone, OCR.
@@ -151,7 +151,7 @@ Mehmet Çağdaş Kayalarlıoğulları^1\*^, Furkan Akbaş^1^
 
 **Özet**
 
-**Amaç:** Akıllı telefonla çekilen basılı belge görüntülerinde aydınlatma ve gölge düzeneklerinin küresel Otsu eşiklemesine etkisini ve aydınlatma düzeltmesinin piksel bölütleme ile maskeden bağımsız optik karakter tanıma (OCR) başarımına katkısını nicel olarak incelemek. **Yöntem:** 10 basılı A4 sayfası dengeli ışıkta, düşük ışıklı yumuşak gölgede ve belirgin yarı sayfa gölgesinde çekilmiştir (30 görüntü). Dengeli referansa hizalanmış görüntülerde beş yöntem (küresel Otsu, toplamsal yerel ortalama, Sauvola, Gauss ve morfolojik kapanma destekli Otsu) iki geliştirme sayfasında ayarlanıp sekiz test sayfasında (24 görüntü) değerlendirilmiştir. Ölçümler üç koşulda özdeş gölge sınırı kesitlerinde (ROI) sayfa ortalamalı F1 ve tam metin gövdesinde doğrudan gri düzey temel koşulunu içeren sözlüksüz Tesseract 5.4.0 ile hesaplanan karakter hata oranı (CER) üzerinden yapılmış; referans hizalamasına bağımlılık 16 gölgeli fotoğrafta ayrı tekil çekim OCR kontrolüyle sınanmıştır. **Bulgular:** Küresel Otsu’nun ortalama F1 puanı dengeli ışıkta 0,918’den yumuşak gölgede 0,493’e, belirgin gölgede 0,338’e düşmüştür. Gauss düzeltmesi F1’i sırasıyla 0,991, 0,932 ve 0,905’e yükselterek Otsu’yu her iki gölge düzeneğinde 8/8 sayfada geride bırakmıştır (dengeli ışıkta ise Otsu tabanlı referans maskeyle daha yüksek tutarlılık sağlamış; medyan fark +0,017, ortalama artış S05 kaynaklıdır); yerel ortalama 0,966, 0,935 ve 0,941 F1 üretmiştir (Sauvola ve morfolojik kapanma da gölgede 0,907–0,936 aralığında benzer F1 sağlamıştır). Gölgede (yumuşak/belirgin) OCR CER değerleri gri düzeyde %63,03/%44,93 ve Otsu’da %59,45/%46,00 iken Gauss ile %2,18/%2,09’a, yerel ortalamayla %2,26/%1,52’ye inmiştir. Referanssız tekil çekim kontrolünde de Gauss doğrudan gri düzeye göre 8/8 sayfada CER’i azaltmıştır (%57,93/%44,92 → %1,96/%2,50). 24 iş parçacıklı masaüstü CPU’da bellek içi ortalama ikilileştirme süresi yerel ortalamada 7,9 ms, 1/4 ölçekli Gauss’ta 58,9 ms (tam çözünürlükle üç ondalıkta eşit F1), morfolojik kapanmada 60,6 ms ve tam çözünürlüklü Gauss’ta 560,6 ms ölçülmüştür. **Sonuç:** Bu kontrollü deneyde yalın aydınlatma düzeltmesi, gölge düzeneklerinde ve düşük yoğunluklu tek bir sayfada (S05) ROI Otsu bölütlemesini, gölgede ise aynı sabit dik düzenekteki referanssız tekil çekim kontrolü dâhil OCR doğruluğunu belirgin biçimde iyileştirmektedir. Tek eşik gerektiğinde 1/4 ölçekli Gauss (58,9 ms) ile morfolojik kapanma (60,6 ms) hızlı seçenekler sunmakta; 1/4 ölçekli Gauss yumuşak gölgede tek sayfa (S07) kaynaklı daha düşük (%1,41 vs. %2,18), hizalanmış belirgin gölgede başlıca iki sayfa kaynaklı daha yüksek (%3,15 vs. %2,09), tekil çekim belirgin gölgede ise neredeyse özdeş (%2,53 vs. %2,50) CER üretmektedir. Tek eşik gerekmiyorsa yerel ortalama test edilen masaüstü ortamında çok daha hızlı çalışmakta ve belirgin gölgede daha yüksek ROI F1 üretmektedir; ancak iyileştirilmiş yöntemler arası OCR farkları (sıkışık ve orta-sıkışık sayfalardaki tekil çekim sıçramaları dâhil) sayfalara göre değişmektedir.
+**Amaç:** Akıllı telefonla çekilen basılı belge görüntülerinde gölge düzeneklerinin küresel Otsu eşiklemesine etkisini ve aydınlatma düzeltmesinin bölütleme ile optik karakter tanıma (OCR) başarımına katkısını incelemek. **Yöntem:** Tek cihazla (iPhone 11) sabit dik düzenekte 10 A4 sayfası dengeli ışık, yumuşak gölge ve belirgin yarı sayfa gölgesinde çekilmiştir (30 görüntü). Beş yöntem (Otsu, yerel ortalama, Sauvola, Gauss ve morfolojik kapanma destekli Otsu) 2 geliştirme sayfasında ayarlanıp 8 test sayfasında (24 görüntü; *n* = 8, keşfedici analiz) değerlendirilmiştir. Değerlendirme, polinom düzleştirme + Otsu ile otomatik üretilen referans maskelere karşı gölge sınırı kesitlerinde (ROI) F1, sözlüksüz Tesseract 5.4.0 karakter hata oranı (CER) ve 16 gölgeli fotoğrafta referanssız tekil çekim OCR kontrolüyle yapılmıştır. **Bulgular:** Otsu ortalama F1’i 0,918’den (dengeli) 0,493 (yumuşak) ve 0,338’e (belirgin gölge) düşmüştür. Gauss düzeltmesi F1’i 0,991, 0,932 ve 0,905’e çıkarmış (her iki gölgede 8/8; dengeli ışıkta medyan +0,017, artış S05 kaynaklı); yerel ortalama 0,966, 0,935 ve 0,941 (belirginde 8/8 üstünlük), Sauvola ve morfolojik kapanma gölgede 0,907–0,936 F1 vermiştir. Yumuşak/belirgin gölgede CER gri düzeyde %63,03/%44,93 ve Otsu’da %59,45/%46,00 iken Gauss ile %2,18/%2,09’a, yerel ortalamayla %2,26/%1,52’ye inmiş; iyileştirilmiş yöntemler arası OCR farkları keşfedici testlerde istatistiksel olarak ayrışmamıştır. Tekil çekimde de Gauss 8/8 sayfada CER’i düşürmüştür (%57,93/%44,92 → %1,96/%2,50). OpenCV 5.0’da (24 iş parçacıklı masaüstü CPU) bellek içi süre yerel ortalamada 7,9 ms, 1/4 ölçekli Gauss’ta 58,9 ms (üç ondalıkta eşit F1), morfolojik kapanmada 60,6 ms ve tam Gauss’ta 560,6 ms’dir. **Sonuç:** Yalın aydınlatma düzeltmesi, gölgelerde (ve dengeli ışıkta düşük yoğunluklu tek sayfa S05’te) ROI Otsu bölütlemesini ve sabit dik düzenekteki tekil çekim dâhil gölge OCR doğruluğunu belirgin biçimde iyileştirmektedir. Tek eşik gerektiğinde 1/4 ölçekli Gauss (hizalanmış belirginde %3,15’e karşı %2,09 CER) ile morfolojik kapanma hızlı seçeneklerdir; gerekmiyorsa yerel ortalama daha hızlıdır ve belirgin gölgede daha yüksek F1 sunar, ancak iyileştirilmiş yöntemler arası OCR farkları sayfalara göre değişmektedir.
 
 **Anahtar Kelimeler:** Metin bölütleme, belge binarizasyonu, gölge, aydınlatma düzeltmesi, Otsu eşikleme, yerel eşikleme, Sauvola, morfolojik kapanma, akıllı telefon, OCR.
 
@@ -159,7 +159,7 @@ Mehmet Çağdaş Kayalarlıoğulları^1\*^, Furkan Akbaş^1^
 
 **Abstract**
 
-**Purpose:** To evaluate how lighting and shadow setups affect global Otsu thresholding in smartphone-captured printed text images and how illumination correction impacts pixel segmentation and mask-independent optical character recognition (OCR). **Method:** Ten printed A4 pages were captured under balanced light, low-light soft shadow, and sharp half-page shadow (30 images). On balanced-reference aligned images, five methods (global Otsu, additive local mean, Sauvola, and Gaussian- or morphological-corrected Otsu) were tuned on two development pages and tested on eight pages (24 images). Evaluation used page-averaged F1 on identical per-page shadow-boundary ROIs across all setups and full-text-body dictionary-disabled Tesseract 5.4.0 Character Error Rate (CER) with a direct grayscale baseline; reference dependence was checked via separate reference-free single-image OCR (under the same fixed perpendicular setup) on the 16 shadowed test photos. **Results:** Global Otsu mean F1 fell from 0.918 (balanced) to 0.493 (soft) and 0.338 (sharp shadow). Full-resolution Gaussian correction raised F1 to 0.991, 0.932, and 0.905, outperforming Otsu on 8/8 pages under both shadow setups (and matching Otsu-derived reference masks more closely under balanced light, median gain +0.017, mean driven by S05); local mean achieved 0.966, 0.935, and 0.941 (Sauvola and morphological correction showed comparable shadow F1 of 0.907–0.936). Under soft/sharp shadows, OCR CER fell from 63.03%/44.93% (grayscale) and 59.45%/46.00% (Otsu) to 2.18%/2.09% (Gaussian) and 2.26%/1.52% (local mean). In the reference-free single-image check, Gaussian correction similarly cut CER relative to direct grayscale on 8/8 pages (57.93%/44.92% to 1.96%/2.50%). In-memory mean binarization runtime on a 24-thread desktop CPU was 7.9 ms (local mean), 58.9 ms (1/4-scale Gaussian, matching full-resolution F1 to three decimals), 60.6 ms (morphological), and 560.6 ms (full-resolution Gaussian). **Conclusion:** In this controlled study, simple illumination correction markedly improves ROI Otsu segmentation under shadows (and on one low-density page (S05) under balanced light) and shadow OCR accuracy, including in a reference-free single-image check under the same fixed perpendicular setup. When a global threshold is needed, 1/4-scale Gaussian (58.9 ms) and morphological closing (60.6 ms) offer comparable fast options; 1/4-scale Gaussian yields lower descriptive soft-shadow mean CER driven by one page (S07; 1.41% vs. 2.18%), higher aligned sharp-shadow mean CER driven primarily by two pages (3.15% vs. 2.09%), and nearly identical reference-free single-image sharp-shadow CER (2.53% vs. 2.50%). When a single threshold is unnecessary, additive local mean is substantially faster in the tested desktop setup and achieves higher sharp-shadow ROI F1, while OCR differences among improved methods (including single-image spikes on tight and semi-tight layouts) vary across pages.
+**Purpose:** To examine how shadow setups affect global Otsu thresholding in smartphone-captured printed text images and how illumination correction improves segmentation and optical character recognition (OCR). **Method:** Ten A4 pages were captured (iPhone 11, fixed perpendicular setup) under balanced light, soft shadow, and sharp half-page shadow (30 images). Five methods (Otsu, local mean, Sauvola, Gaussian- and morphological-corrected Otsu) were tuned on 2 development pages and tested on 8 pages (24 images; *n* = 8, exploratory analysis) using shadow-boundary ROI F1 against automatically generated reference masks (polynomial flattening + Otsu), dictionary-disabled Tesseract 5.4.0 Character Error Rate (CER), and reference-free single-image OCR on the 16 shadowed photos. **Results:** Otsu mean F1 fell from 0.918 (balanced) to 0.493 (soft) and 0.338 (sharp). Full-resolution Gaussian correction reached 0.991, 0.932, and 0.905 (8/8 under both shadows; balanced median +0.017, mean driven by S05); local mean reached 0.966, 0.935, and 0.941 (8/8 over IC + Otsu in sharp shadow), while Sauvola and morphological correction achieved 0.907–0.936 shadow F1. Under soft/sharp shadows, CER fell from 63.03%/44.93% (grayscale) and 59.45%/46.00% (Otsu) to 2.18%/2.09% (Gaussian) and 2.26%/1.52% (local mean); improved-method OCR differences did not separate statistically in exploratory tests. Single-image Gaussian similarly cut CER on 8/8 pages (57.93%/44.92% to 1.96%/2.50%). In OpenCV 5.0 (24-thread desktop CPU), runtimes averaged 7.9 ms (local mean), 58.9 ms (1/4-scale Gaussian, matching F1 to three decimals), 60.6 ms (morphological), and 560.6 ms (full Gaussian). **Conclusion:** Simple illumination correction markedly improves ROI Otsu segmentation under shadows (and, on one low-density page, S05, under balanced light) as well as shadow OCR accuracy, including reference-free single-image OCR under the same fixed setup. For global thresholding, 1/4-scale Gaussian (aligned sharp CER 3.15% vs. 2.09%) and morphological closing are fast options; otherwise, local mean is faster with higher sharp-shadow F1, while improved-method OCR differences vary by page.
 
 **Keywords:** text segmentation, document binarization, shadow, illumination correction, Otsu thresholding, local thresholding, Sauvola, morphological closing, smartphone, OCR.
 
@@ -571,6 +571,7 @@ def hodges_lehmann(a, b):
 
 
 sonuc_satirlari = []
+sonuc_4b_satirlari = []
 ornek_veri = {}
 tani_kayit = {
     "fp_1px": [], "fp_2px": [],
@@ -617,6 +618,26 @@ for i in range(1, 11):
                 "psnr": psnr_v,
                 "drd": drd_v,
             })
+
+        _h4, _w4 = gray.shape
+        _sm4 = cv2.resize(gray, (_w4 // 4, _h4 // 4), interpolation=cv2.INTER_AREA)
+        _bg4 = cv2.resize(cv2.GaussianBlur(_sm4, (0, 0), 25.0), (_w4, _h4), interpolation=cv2.INTER_LINEAR).astype(np.float32) + 1.0
+        _nm4 = cv2.normalize(gray.astype(np.float32) / _bg4, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
+        _, _bw4b = cv2.threshold(_nm4, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+        _pr4b = (_bw4b > 0)[y1:y2, x1:x2]
+        _p4b, _r4b, _f4b = hesapla_metrikler(_pr4b, gt)
+        _ps4b, _dr4b = hesapla_psnr_drd(_pr4b, gt)
+        sonuc_4b_satirlari.append({
+            "page_id": pid,
+            "split": bolum,
+            "condition": cond,
+            "method": "gauss_otsu_ds4",
+            "precision": _p4b,
+            "recall": _r4b,
+            "f1": _f4b,
+            "psnr": _ps4b,
+            "drd": _dr4b,
+        })
 
         # Tanısal ölçümler (test seti S03–S10)
         if bolum == "test" and cond == "dengeli":
@@ -669,6 +690,7 @@ for i in range(1, 11):
 
 res_df = pd.DataFrame(sonuc_satirlari)
 res_df.to_csv("data/pixel_metrics.csv", index=False)
+pd.DataFrame(sonuc_4b_satirlari).to_csv("data/pixel_metrics_4b.csv", index=False)
 test_df = res_df[res_df["split"] == "test"].copy()
 ```
 
@@ -820,6 +842,7 @@ for cond, m1, m2, ad, grup in ciftler:
     pv = kesin_wilcoxon(a, b)
     istatistik_verisi.append({
         "cond": cond, "ad": ad, "grup": grup,
+        "m1": m1, "m2": m2, "n_eff": int((a != b).sum()),
         "md": md, "med": med, "hl": hl, "lo": lo, "hi": hi, "pv": pv,
     })
     lo_s = fmt_signed(lo)
@@ -1006,6 +1029,61 @@ for cond in ("dengeli", "hafif", "belirgin"):
         else:
             si_s = "—"
         print(f"| {kosul_ad[cond]} | {yontem_ad[m]} | {c_s} | {w_s} | {si_s} |")
+
+stat_rows = [
+    {
+        "family": "pixel_f1",
+        "condition": r["cond"],
+        "comparison": r["ad"],
+        "method_a": r["m1"],
+        "method_b": r["m2"],
+        "n_pairs": 8,
+        "n_eff": r["n_eff"],
+        "mean_diff": r["md"],
+        "median_diff": r["med"],
+        "hl_estimate": r["hl"],
+        "boot_ci_low": r["lo"],
+        "boot_ci_high": r["hi"],
+        "exact_wilcoxon_p": r["pv"],
+    }
+    for r in istatistik_verisi
+]
+ocr_ciftler = [
+    ("hafif", "gauss_otsu", "grayscale", "Yumuşak: Gauss AD + Otsu − Gri Düzey"),
+    ("hafif", "gauss_otsu", "otsu", "Yumuşak: Gauss AD + Otsu − Otsu"),
+    ("hafif", "morph_otsu", "otsu", "Yumuşak: Morfolojik AD + Otsu − Otsu"),
+    ("hafif", "yerel", "gauss_otsu", "Yumuşak: Yerel − Gauss AD + Otsu"),
+    ("hafif", "sauvola", "gauss_otsu", "Yumuşak: Sauvola − Gauss AD + Otsu"),
+    ("hafif", "morph_otsu", "gauss_otsu", "Yumuşak: Morfolojik AD − Gauss AD"),
+    ("belirgin", "gauss_otsu", "grayscale", "Belirgin: Gauss AD + Otsu − Gri Düzey"),
+    ("belirgin", "gauss_otsu", "otsu", "Belirgin: Gauss AD + Otsu − Otsu"),
+    ("belirgin", "morph_otsu", "otsu", "Belirgin: Morfolojik AD + Otsu − Otsu"),
+    ("belirgin", "yerel", "gauss_otsu", "Belirgin: Yerel − Gauss AD + Otsu"),
+    ("belirgin", "sauvola", "gauss_otsu", "Belirgin: Sauvola − Gauss AD + Otsu"),
+    ("belirgin", "morph_otsu", "gauss_otsu", "Belirgin: Morfolojik AD − Gauss AD"),
+]
+for cond_o, m1_o, m2_o, ad_o in ocr_ciftler:
+    a_o = ocr_test[(ocr_test["condition"] == cond_o) & (ocr_test["method"] == m1_o)].sort_values("page_id")["cer_pct"].to_numpy()
+    b_o = ocr_test[(ocr_test["condition"] == cond_o) & (ocr_test["method"] == m2_o)].sort_values("page_id")["cer_pct"].to_numpy()
+    md_o, lo_o, hi_o = bootstrap_ga(a_o, b_o)
+    med_o, hl_o = hodges_lehmann(a_o, b_o)
+    pv_o = kesin_wilcoxon(a_o, b_o)
+    stat_rows.append({
+        "family": "aligned_ocr_cer",
+        "condition": cond_o,
+        "comparison": ad_o,
+        "method_a": m1_o,
+        "method_b": m2_o,
+        "n_pairs": len(a_o),
+        "n_eff": int((a_o != b_o).sum()),
+        "mean_diff": md_o,
+        "median_diff": med_o,
+        "hl_estimate": hl_o,
+        "boot_ci_low": lo_o,
+        "boot_ci_high": hi_o,
+        "exact_wilcoxon_p": pv_o,
+    })
+pd.DataFrame(stat_rows).to_csv("data/statistical_tests.csv", index=False)
 ```
 
 ## İkilileştirme Çalışma Süresi Karşılaştırması
@@ -1233,21 +1311,39 @@ for pid_h in ("S06", "S07"):
 
 # Belirgin gölgede normalize ROI içi Otsu tanısal ölçümü (S03–S10)
 g_roi_f1, g_roi_br, g_roi_sh, m_roi_f1 = [], [], [], []
+roi_otsu_rows = []
 for i_r in range(3, 11):
-    g_r, gt_r, (rx1, ry1, rx2, ry2), _ = aligned_cache[(f"S{i_r:02d}", "belirgin")]
+    pid_r = f"S{i_r:02d}"
+    g_r, gt_r, (rx1, ry1, rx2, ry2), _ = aligned_cache[(pid_r, "belirgin")]
     bg_gr = cv2.GaussianBlur(g_r, (0, 0), GAUSS_SIGMA).astype(np.float32) + 1.0
     nm_gr = cv2.normalize(g_r.astype(np.float32) / bg_gr, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
     _, bw_gr = cv2.threshold(nm_gr[ry1:ry2, rx1:rx2], 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
     pr_gr = bw_gr > 0
-    g_roi_f1.append(hesapla_metrikler(pr_gr, gt_r)[2])
+    gf1_r = hesapla_metrikler(pr_gr, gt_r)[2]
+    g_roi_f1.append(gf1_r)
     bg_rr = bg_gr[ry1:ry2, rx1:rx2]
     br_r = bg_rr > 0.5 * (float(bg_rr.min()) + float(bg_rr.max()))
-    g_roi_br.append((pr_gr & gt_r & br_r).sum() / (gt_r & br_r).sum())
-    g_roi_sh.append((pr_gr & gt_r & ~br_r).sum() / (gt_r & ~br_r).sum())
+    gbr_r = (pr_gr & gt_r & br_r).sum() / (gt_r & br_r).sum()
+    gsh_r = (pr_gr & gt_r & ~br_r).sum() / (gt_r & ~br_r).sum()
+    g_roi_br.append(gbr_r)
+    g_roi_sh.append(gsh_r)
+    roi_otsu_rows.append({
+        "page_id": pid_r, "condition": "belirgin", "method": "gauss_otsu_roi",
+        "f1": float(gf1_r), "bright_recall": float(gbr_r), "shadow_recall": float(gsh_r),
+    })
     bg_mr = cv2.morphologyEx(g_r, cv2.MORPH_CLOSE, MORPH_SE).astype(np.float32) + 1.0
     nm_mr = cv2.normalize(g_r.astype(np.float32) / bg_mr, None, 0, 255, cv2.NORM_MINMAX).astype(np.uint8)
     _, bw_mr = cv2.threshold(nm_mr[ry1:ry2, rx1:rx2], 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-    m_roi_f1.append(hesapla_metrikler(bw_mr > 0, gt_r)[2])
+    pr_mr = bw_mr > 0
+    mf1_r = hesapla_metrikler(pr_mr, gt_r)[2]
+    m_roi_f1.append(mf1_r)
+    mbr_r = (pr_mr & gt_r & br_r).sum() / (gt_r & br_r).sum()
+    msh_r = (pr_mr & gt_r & ~br_r).sum() / (gt_r & ~br_r).sum()
+    roi_otsu_rows.append({
+        "page_id": pid_r, "condition": "belirgin", "method": "morph_otsu_roi",
+        "f1": float(mf1_r), "bright_recall": float(mbr_r), "shadow_recall": float(msh_r),
+    })
+pd.DataFrame(roi_otsu_rows).to_csv("data/roi_otsu_diagnostics.csv", index=False)
 print(f"| Belirgin gölge — Normalize ROI içi Otsu: Gauss AD (F1; Aydınlık / Gölgeli duyarlılık) | F1 = {tr_num(np.mean(g_roi_f1))}; {tr_num(np.mean(g_roi_br))} / {tr_num(np.mean(g_roi_sh))} |")
 print(f"| Belirgin gölge — Normalize ROI içi Otsu: Morfolojik AD (F1) | F1 = {tr_num(np.mean(m_roi_f1))} |")
 ```
