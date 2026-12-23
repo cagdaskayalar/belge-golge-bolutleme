@@ -69,6 +69,7 @@ REFERENCES_SHORT_APA7: list[tuple[list[tuple[str, str]], str | None]] = [
     ([("n", "Sezgin, M., & Sankur, B. (2004). Survey over image thresholding techniques and quantitative performance evaluation. "), ("i", "Journal of Electronic Imaging, 13"), ("n", "(1), 146–165. ")], "https://doi.org/10.1117/1.1631315"),
     ([("n", "Smith, R. (2007). An overview of the Tesseract OCR engine. In "), ("i", "Ninth International Conference on Document Analysis and Recognition (ICDAR 2007)"), ("n", " (pp. 629–633). IEEE. ")], "https://doi.org/10.1109/ICDAR.2007.4376991"),
     ([("n", "Souibgui, M. A., & Kessentini, Y. (2022). DE-GAN: A conditional generative adversarial network for document enhancement. "), ("i", "IEEE Transactions on Pattern Analysis and Machine Intelligence, 44"), ("n", "(3), 1180–1191. ")], "https://doi.org/10.1109/TPAMI.2020.3022406"),
+    ([("n", "Tesseract OCR Project. (2024). "), ("i", "Tesseract OCR 5.4.0 documentation: Improving the quality of the output"), ("n", " [Software documentation]. ")], "https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html"),
     ([("n", "Wilcoxon, F. (1945). Individual comparisons by ranking methods. "), ("i", "Biometrics Bulletin, 1"), ("n", "(6), 80–83. ")], "https://doi.org/10.2307/3001968"),
 ]
 
@@ -307,7 +308,8 @@ def build_docx():
             "adequately (Otsu, 1979; Sezgin & Sankur, 2004). In smartphone photographs, however, "
             "directional lighting or occlusion by a hand or phone body frequently casts soft or "
             "sharp-edged shadows across the page (Bako et al., 2017; Jung et al., 2019). Under shadow, "
-            "darkened paper gray levels approach or fall below illuminated ink levels. Consequently, a "
+            "darkened paper gray levels approach or fall below illuminated ink levels (Gonzalez & "
+            "Woods, 2018). Consequently, a "
             "single global threshold either labels large shadowed-paper areas as ink or, when lowered, "
             "erodes thin illuminated strokes (Gonzalez & Woods, 2018)."
         )
@@ -317,8 +319,8 @@ def build_docx():
             "shadowed smartphone photographs relative to direct grayscale input and uncorrected global "
             "Otsu?* To answer it without relying on pixel-level reference masks or image registration, "
             "we use a **reference-free single-image** evaluation pipeline directly on raw shadowed "
-            "photographs. This eliminates mask-circularity concerns and anchors measurement directly "
-            "to the original printed source text."
+            "photographs. By anchoring measurement directly to the original printed source text, "
+            "this design removes dependence on pixel-level reference-mask quality."
         )
         b.body_p(
             "No novel algorithm is claimed here. The core contribution is a transparent, open-data, "
@@ -387,9 +389,11 @@ def build_docx():
             "capture. Each page was photographed under three setups (10 × 3 = 30 images): **(1) Balanced "
             "Light** (ISO 50–64, 1/100 s), **(2) Soft / Gradient Shadow** (dimmed ambient light; ISO "
             "800–1000, 1/17–1/20 s), and **(3) Sharp Half-Page Shadow** (ISO 80–125, 1/50 s). Because "
-            "dimmed lighting drove ISO up 12.5–20× and exposure time up 5–6×, *soft shadow co-varies "
-            "with high-ISO low-light noise*. Original HEIC images were converted to Q95 JPEG; this "
-            "conversion may introduce additional compression loss."
+            "dimmed lighting drove ISO up 12.5–20× and exposure time up 5–6×, *in addition to the "
+            "shadow gradient, low-light and high-ISO image noise may also have influenced results "
+            "under this setup; these effects were not measured separately*. Original HEIC images "
+            "were converted to Q95 JPEG; this conversion may introduce additional compression loss "
+            "(Gonzalez & Woods, 2018)."
         )
         b.body_p(
             "Pages S01 and S02 served strictly for development (parameter selection), while S03–S10 "
@@ -446,9 +450,10 @@ def build_docx():
         b.body_p("Four OCR inputs were generated for each cropped test image *I*(*x*, *y*):")
         b.list_item(
             "The cropped grayscale image was passed directly to Tesseract 5.4.0 without external "
-            "binarization. According to the Tesseract 5 manual, the default internal binarizer is "
-            "Otsu (`thresholding_method = 0`; the engine also provides `1 = LeptonicaOtsu` and "
-            "`2 = Sauvola`). In this study, direct grayscale represents the default Otsu setting.",
+            "binarization. According to the Tesseract 5.4.0 documentation, the default internal "
+            "binarizer is Otsu (`thresholding_method = 0`; the engine also provides "
+            "`1 = LeptonicaOtsu` and `2 = Sauvola`; Tesseract OCR Project, 2024). In this study, "
+            "direct grayscale represents the default Otsu setting.",
             label="1. Direct Grayscale (Baseline):",
         )
         b.list_item(
@@ -475,10 +480,11 @@ def build_docx():
         )
         b.equation()
         b.body_p(
-            "The background-estimation scales (*σ* = 100, *r* = 20) were fixed on development pages "
-            "(S01–S02) based on character height (~30–50 px), multi-line shadow scale, and visual "
-            "background-flattening inspection—without direct optimization on OCR CER—and held "
-            "constant on test pages (S03–S10)."
+            "Scale parameters (*σ* = 100, *r* = 20) were selected on development pages (S01–S02) "
+            "to maximize mean ROI pixel F1 against a reference mask automatically generated from "
+            "the balanced-light capture via polynomial background flattening and Otsu thresholding "
+            "(*σ* ∈ {25, 35, 45, 60, 80, 100, 130}; *r* ∈ {15, 20, 25, 30, 40, 50}), without "
+            "direct optimization on OCR CER, and were held constant on test pages (S03–S10)."
         )
 
         b.h2("Evaluation Pipeline and Statistical Analysis")
@@ -655,7 +661,10 @@ def build_docx():
             "Across the seven non-S05 pages, differences narrowed (grayscale 4.39%, Otsu 3.61%, "
             "Gaussian 1.99%, morphological 2.21%), and uncorrected Otsu scored lower than Gaussian on "
             "S09 (0.53% vs. 1.14%) and S10 (5.64% vs. 9.69%). Under balanced light, global Otsu is "
-            "therefore also sensitive to page characteristics and crop framing, while illumination "
+            "therefore also sensitive to page characteristics (ink density, spacing, and mild "
+            "background variation; because global Otsu depends on the histogram of the cropped "
+            "region, results may also vary under alternative crop frames, not tested here), while "
+            "illumination "
             "correction avoids average degradation and stabilizes failure cases such as S05 and S04."
         )
         b.body_p(
@@ -686,14 +695,16 @@ def build_docx():
         b.body_p(
             "The central finding is that not only external uncorrected Otsu but also **direct grayscale "
             "input** fails severely inside Tesseract 5.4.0 on shadowed smartphone photos (57.93% soft, "
-            "44.92% sharp CER). Figure 3 shows that shadowed paper and illuminated ink intensities "
+            "44.92% sharp CER). Figure 3 illustrates on sample page S03 that shadowed paper and "
+            "illuminated ink intensities "
             "overlap before correction; after division and min–max normalization, background levels "
             "align horizontally so a single Otsu threshold captures text across both halves. The "
             "comparable drop achieved with morphological closing (2.98%/3.16% CER) is consistent with "
             "this explanation. Because division and min–max rescaling were not ablated separately, "
             "gains reflect the full normalization pipeline rather than division alone. Direct "
-            "grayscale failure aligns with the Tesseract 5 manual stating that Otsu "
-            "(`thresholding_method = 0`) is the default internal binarizer, though internal "
+            "grayscale failure aligns with the Tesseract 5.4.0 documentation stating that Otsu "
+            "(`thresholding_method = 0`) is the default internal binarizer (Tesseract OCR Project, "
+            "2024), though internal "
             "intermediate masks were not exported."
         )
         b.body_p(
@@ -701,8 +712,11 @@ def build_docx():
             "OCR on unshadowed pages (grayscale 6.13%, Otsu 6.01%, Gaussian 1.74%). However, "
             "uncorrected Otsu's high balanced-light errors on both low-density S05 (22.77% CER; BG "
             "range 139–215, ratio 1.55; `data/dataset_manifest.csv` in the open repository) and "
-            "dense-text S04 (15.68% CER) indicate that global Otsu is sensitive to page layout and "
-            "crop framing even under balanced light. Although the class-imbalance explanation is "
+            "dense-text S04 (15.68% CER) indicate that global Otsu is sensitive to page "
+            "characteristics (ink density, spacing, and background variation) even under balanced "
+            "light; because the global threshold depends on the cropped region's histogram, results "
+            "may vary under alternative crop frames (not tested in this study). Although the "
+            "class-imbalance explanation is "
             "consistent with classical Otsu behavior on S05 (Kittler & Illingworth, 1985), it does "
             "not account for dense-text S04, and this observation was not tested by controlled "
             "manipulation. Conversely, higher balanced-light error on mixed-size "
@@ -741,9 +755,11 @@ def build_docx():
             label="• ISO confounding in soft shadow:",
         )
         b.list_item(
-            "Parameters *σ* = 100 and *r* = 20 were fixed on development pages (S01–S02) based on "
-            "character/line scale and visual background-flattening inspection rather than optimized "
-            "directly on OCR CER; alternative settings may shift results on tight pages (e.g., S04, S07).",
+            "Parameters *σ* = 100 and *r* = 20 were selected on development pages (S01–S02) using "
+            "mean ROI pixel F1 against an automatically generated balanced-light reference mask "
+            "rather than direct OCR CER (*σ* ∈ {25, 35, 45, 60, 80, 100, 130}; "
+            "*r* ∈ {15, 20, 25, 30, 40, 50}); alternative settings may shift results on tight "
+            "pages (e.g., S04, S07).",
             label="• Hyperparameter tuning:",
         )
         b.list_item(
@@ -752,9 +768,10 @@ def build_docx():
             label="• Excluded methods:",
         )
         b.list_item(
-            "Otsu results under balanced light are sensitive to the crop frame; the same pages can "
-            "yield markedly different error rates under alternative crop boundaries.",
-            label="• Crop-frame sensitivity:",
+            "Otsu results under balanced light may vary across alternative crop frames; only a "
+            "single fixed crop (2820 × 2935 px) was applied to all images in this study, and the "
+            "effect of alternative crop boundaries was not evaluated.",
+            label="• Fixed crop boundary:",
         )
         b.body_p(
             "Future work should compare illumination-corrected Otsu against local adaptive methods on "
@@ -806,7 +823,7 @@ def build_docx():
         )
 
         # =====================================================================
-        # REFERENCES (23 alphabetized APA 7 entries with clickable DOIs)
+        # REFERENCES (24 alphabetized APA 7 entries with clickable DOIs/URLs)
         # =====================================================================
         b.h1("References", numbered=False)
         for parts, doi_url in REFERENCES_SHORT_APA7:
