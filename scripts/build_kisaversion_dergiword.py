@@ -212,8 +212,8 @@ def build_docx():
         # Remove unused second Delft affiliation paragraph
         body.remove(body[6])
 
-        def find_p(substr: str):
-            for el in body:
+        def find_p(substr: str, start_idx: int = 0):
+            for el in list(body)[start_idx:]:
                 if el.tag == qn("w:p"):
                     txt = "".join(t.text or "" for t in el.findall(f".//{{{bd.W_NS}}}t"))
                     if substr in txt:
@@ -235,11 +235,12 @@ def build_docx():
         replace_p_text(find_p("Accepted:"), "Accepted: [Day Month Year]", bd.HEAD_FONT, 8.0)
         replace_p_text(find_p("Published:"), "Published: [Day Month Year]", bd.HEAD_FONT, 8.0)
 
+        kw_hdr_idx = list(body).index(find_p("Keywords"))
         kw_els = [
-            find_p("Engineering"),
-            find_p("Technology"),
-            find_p("Applied sciences"),
-            find_p("Architecture"),
+            find_p("Engineering", kw_hdr_idx + 1),
+            find_p("Technology", kw_hdr_idx + 1),
+            find_p("Applied sciences", kw_hdr_idx + 1),
+            find_p("Architecture", kw_hdr_idx + 1),
         ]
         kw_list = [
             "Document binarization",
@@ -248,6 +249,7 @@ def build_docx():
             "Otsu thresholding",
             "Smartphone",
             "OCR",
+            "Character error rate",
         ]
         for el, kw in zip(kw_els, kw_list[:4]):
             replace_p_text(el, kw, bd.HEAD_FONT, 8.0)
@@ -489,7 +491,9 @@ def build_docx():
             "automatically generated from the balanced-light capture via polynomial background "
             "flattening and Otsu thresholding (*σ* ∈ {25, 35, 45, 60, 80, 100, 130}; "
             "*r* ∈ {15, 20, 25, 30, 40, 50}), without direct optimization on OCR CER, and were "
-            "held constant on test pages (S03–S10)."
+            "held constant on test pages (S03–S10). For every candidate value, ROI pixel F1 results "
+            "on the development pages are provided in the open repository in "
+            "`data/dev_parameter_grid.csv`."
         )
 
         b.h2("Evaluation Pipeline and Statistical Analysis")
@@ -557,7 +561,10 @@ def build_docx():
             ("belirgin", "Sharp Shadow"),
             ("dengeli", "Balanced (Control)"),
         ]:
-            sub_c = all_si[all_si["condition"] == ck]
+            sub_c = all_si[
+                (all_si["condition"] == ck)
+                & (all_si["method"].isin(["grayscale", "otsu", "gauss_otsu", "morph_otsu"]))
+            ]
             min_m = sub_c.groupby("method")["cer_pct"].mean().min()
             for mk in ("grayscale", "otsu", "gauss_otsu", "morph_otsu"):
                 vals = sub_c[sub_c["method"] == mk]["cer_pct"]
