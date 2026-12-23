@@ -38,6 +38,8 @@
   <locale xml:lang="tr">
     <terms>
       <term form="short" name="edition">bs.</term>
+      <term name="in">İçinde</term>
+      <term name="page-range-delimiter">–</term>
     </terms>
   </locale>
   <locale xml:lang="en">
@@ -2248,6 +2250,7 @@
             <text macro="title-and-descriptions"/>
             <text macro="source"/>
           </group>
+          <text variable="note" prefix=" " suffix=". "/>
           <text macro="source-DOI-URL"/>
           <text macro="publication-history"/>
         </else>
