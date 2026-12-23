@@ -1,0 +1,9 @@
+role,condition,comparison,method_a,method_b,n_pairs,n_eff,n_improved,mean_diff,median_diff,hl_estimate,boot_ci_low,boot_ci_high,exact_wilcoxon_p
+birincil,hafif,Yumuşak: Gauss AD + Otsu − Gri Düzey,gauss_otsu,grayscale,8,8,8,-55.9685,-67.9193,-54.9637,-71.8367,-38.5049,0.0078
+birincil,belirgin,Belirgin: Gauss AD + Otsu − Gri Düzey,gauss_otsu,grayscale,8,8,8,-42.4196,-44.1395,-43.1309,-44.8526,-39.3909,0.0078
+ikincil,hafif,Yumuşak: Gauss AD + Otsu − Otsu,gauss_otsu,otsu,8,8,8,-62.3254,-69.0047,-68.2252,-78.333,-44.0156,0.0078
+ikincil,belirgin,Belirgin: Gauss AD + Otsu − Otsu,gauss_otsu,otsu,8,8,8,-43.8514,-45.4748,-45.1215,-46.1707,-40.6797,0.0078
+ikincil,hafif,Yumuşak: Morfolojik AD + Otsu − Gri Düzey,morph_otsu,grayscale,8,8,8,-54.953,-67.7077,-54.6484,-71.6038,-36.4623,0.0078
+ikincil,belirgin,Belirgin: Morfolojik AD + Otsu − Gri Düzey,morph_otsu,grayscale,8,8,8,-41.7593,-42.7993,-42.6478,-44.0588,-38.7345,0.0078
+ikincil,hafif,Yumuşak: Morfolojik AD + Otsu − Otsu,morph_otsu,otsu,8,8,8,-61.3098,-68.793,-67.1999,-77.9318,-41.9707,0.0078
+ikincil,belirgin,Belirgin: Morfolojik AD + Otsu − Otsu,morph_otsu,otsu,8,8,8,-43.1911,-45.1042,-44.0012,-45.4239,-40.253,0.0078
