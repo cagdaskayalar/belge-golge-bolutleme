@@ -1,6 +1,6 @@
 """
 Reproducible benchmark script measuring:
-  1. Per-image runtime (ms) on all 30 cropped images (2820 x 2935) for all 5 methods -> data/runtime_stats.csv
+  1. Per-image runtime (ms) on all 30 cropped images (2820 x 2935) for all 6 methods (incl. 4b; 1 warm-up + median of 5 runs) -> data/runtime_stats.csv
   2. Sub-pixel alignment shift sensitivity (0.22 px, 0.64 px, 1.00 px) on S03-S10     -> data/alignment_sensitivity.csv
 """
 
@@ -75,13 +75,17 @@ def main():
     for m in methods:
         _ = run_method(imgs[0], m)
 
+    n_repeats = 5
     rt_rows = []
     for m in methods:
         ts = []
         for g in imgs:
-            t0 = time.perf_counter()
-            _ = run_method(g, m)
-            ts.append((time.perf_counter() - t0) * 1000.0)
+            rep_ts = []
+            for _ in range(n_repeats):
+                t0 = time.perf_counter()
+                _ = run_method(g, m)
+                rep_ts.append((time.perf_counter() - t0) * 1000.0)
+            ts.append(float(np.median(rep_ts)))
         rt_rows.append({
             "method": m,
             "mean_ms": round(float(np.mean(ts)), 1),

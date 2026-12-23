@@ -26,7 +26,7 @@ Ayrıca tam metin gövdesi OCR değerlendirmelerinde (Tesseract 5.4.0, sözlüks
 .
 ├── makale.qmd                  # Tüm deneyleri canlı çalıştıran Quarto (Typst + Python) kaynağı
 ├── makale.pdf                  # Derlenmiş makale çıktısı (28 sayfa)
-├── references.bib              # 25 doğrulanmış akademik kaynak (BibTeX)
+├── references.bib              # 27 doğrulanmış akademik kaynak (BibTeX)
 ├── apa.csl                     # APA kaynakça stili (CSL)
 ├── reference.docx              # İsteğe bağlı DOCX dışa aktarma şablonu
 ├── requirements.txt            # Sabitlenmiş Python kütüphane sürümleri (scipy gerekmez)
@@ -54,7 +54,7 @@ Ayrıca tam metin gövdesi OCR değerlendirmelerinde (Tesseract 5.4.0, sözlüks
     ├── ocr_gt.csv              # 10 sayfanın özgün kaynak metni ve sabit eğim açıları
     ├── ocr_results.csv         # 210 hizalanmış tam metin gövdesi OCR (CER/WER) sonucu (7 girdi × 10 sayfa × 3 koşul; Tablo 6, 13)
     ├── ocr_single_image.csv    # 112 referanssız tekil çekim OCR (CER/WER) sonucu (7 girdi × 8 test sayfası × 2 gölge koşulu; Tablo 6, 14)
-    ├── runtime_stats.csv       # 6 yöntemin (4b dâhil) 2820×2935 görüntü başına çalışma süreleri (ms; Tablo 7)
+    ├── runtime_stats.csv       # 6 yöntemin (4b dâhil) 2820×2935 görüntü başına 5 tekrarlı ortanca süreleri (ms; Tablo 7)
     └── alignment_sensitivity.csv # Alt-piksel kayma duyarlılığı ve saf maske üst sınır sonuçları (Tablo 12)
 ```
 
