@@ -28,10 +28,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_dergiword as bd
 
 OUT_DOCX = ROOT / "kısaversiondergiword.docx"
-FIG_DIR = Path(
-    r"C:\Users\Cagdas\.gemini\antigravity\brain\e5493fdb-9743-4f6f-8545-f0d9d8141a5a"
-    r"\scratch\kisa_figs_en"
-)
+FIG_DIR = ROOT / "figures_kisa_en"
 DATA_DIR = ROOT / "data"
 
 SHORT_TITLE = (
@@ -454,9 +451,9 @@ def build_docx():
         b.list_item(
             "The cropped grayscale image was passed directly to Tesseract 5.4.0 without external "
             "binarization. According to the Tesseract User Manual, the default internal "
-            "binarizer is Otsu (`thresholding_method = 0`; the engine also provides "
-            "`1 = LeptonicaOtsu` and `2 = Sauvola`; Tesseract OCR Contributors, n.d.). In this study, "
-            "direct grayscale represents the default Otsu setting.",
+            "binarizer is Otsu, with adaptive Otsu and Sauvola options available since version 5.0.0 "
+            "(Tesseract OCR Contributors, n.d.). In this study, direct grayscale represents the "
+            "default internal binarization setting.",
             label="1. Direct Grayscale (Baseline):",
         )
         b.list_item(
@@ -552,6 +549,8 @@ def build_docx():
         m_labels = {
             "grayscale": "Direct Grayscale",
             "otsu": "Global Otsu",
+            "yerel": "Local Mean",
+            "sauvola": "Sauvola",
             "gauss_otsu": "Gaussian IC + Otsu",
             "morph_otsu": "Morphological IC + Otsu",
         }
@@ -561,12 +560,17 @@ def build_docx():
             ("belirgin", "Sharp Shadow"),
             ("dengeli", "Balanced (Control)"),
         ]:
+            methods = (
+                ("grayscale", "otsu", "yerel", "sauvola", "gauss_otsu", "morph_otsu")
+                if ck != "dengeli"
+                else ("grayscale", "otsu", "gauss_otsu", "morph_otsu")
+            )
             sub_c = all_si[
                 (all_si["condition"] == ck)
-                & (all_si["method"].isin(["grayscale", "otsu", "gauss_otsu", "morph_otsu"]))
+                & (all_si["method"].isin(methods))
             ]
             min_m = sub_c.groupby("method")["cer_pct"].mean().min()
-            for mk in ("grayscale", "otsu", "gauss_otsu", "morph_otsu"):
+            for mk in methods:
                 vals = sub_c[sub_c["method"] == mk]["cer_pct"]
                 ms = f"{vals.mean():.2f} ± {vals.std(ddof=1):.2f}"
                 if abs(vals.mean() - min_m) < 1e-9:
@@ -581,7 +585,8 @@ def build_docx():
         b.table_caption(
             "Table 2",
             "Reference-free single-image dictionary-disabled Tesseract 5.4.0 CER (%) summary on test "
-            "pages S03–S10 (*n* = 8; lower is better; balanced light is a secondary control).",
+            "pages S03–S10 (*n* = 8; lower is better; local mean and Sauvola are secondary exploratory "
+            "comparisons; balanced light is a secondary control).",
         )
         b.add_src_table(
             ["Lighting Setup", "OCR Input", "Mean ± SD (%)", "Median (%)", "Min–Max (%)"],
@@ -597,11 +602,18 @@ def build_docx():
             "HL = −54.96 pp, 95% CI [−71.84, −38.50], unadjusted exact Wilcoxon *p* = **0.0078** < 0.025)."
         )
         b.body_p(
-            "Under sharp half-page shadow, direct grayscale lost the shadowed half on every page "
-            "(mean **44.92 ± 1.47%**). Gaussian IC + Otsu cut CER on **8/8** pages to **2.50 ± 3.28%** "
+            "Under sharp half-page shadow, direct grayscale produced a mean CER of **44.92 ± 1.47%**; "
+            "a CER near 50% suggests that the shadowed half was largely unreadable. "
+            "Gaussian IC + Otsu cut CER on **8/8** pages to **2.50 ± 3.28%** "
             "(median 0.77%; mean diff. **−42.42 pp**, HL = −43.13 pp, 95% CI [−44.85, −39.39], "
             "unadjusted *p* = **0.0078** < 0.025). Both primary comparisons show uniform directionality "
             "and large effect sizes across all eight pages."
+        )
+        b.body_p(
+            "Local thresholding methods were evaluated only as secondary exploratory comparisons. "
+            "In Table 2, local mean produced **2.85%/2.57%** and Sauvola **3.69%/2.98%** mean CER "
+            "under soft/sharp shadow, respectively; no superiority test against Gaussian IC + Otsu "
+            "was performed."
         )
         b.figure(
             FIG_DIR / "fig2_cer_pages_en.png",
@@ -648,7 +660,7 @@ def build_docx():
                 fmt_signed(r["mean_diff"], 2),
                 fmt_signed(r["median_diff"], 2),
                 fmt_signed(r["hl_estimate"], 2),
-                f"[{fmt_signed(r['boot_ci_low'], 1)}, {fmt_signed(r['boot_ci_high'], 1)}]",
+                f"[{fmt_signed(r['boot_ci_low'], 2)}, {fmt_signed(r['boot_ci_high'], 2)}]",
                 f"{r['exact_wilcoxon_p']:.4f}",
             ])
         b.table_caption(
@@ -695,7 +707,8 @@ def build_docx():
             "global Otsu threshold (*T* = 143), (b) normalized [0, 255] profile after Gaussian IC and "
             "updated Otsu threshold (*T* = 109; the two scales are not directly comparable), and (c–e) "
             "raw grayscale, uncorrected Otsu, and Gaussian IC + Otsu strips with full-page single-image "
-            "CER values.",
+            "CER values. (a–b) profiles are averages of five rows around row 910 in the cropped image "
+            "(rows 908–912; x = 480–2360 pixels).",
         )
 
         # =====================================================================
@@ -714,9 +727,8 @@ def build_docx():
             "comparable drop achieved with morphological closing (2.98%/3.16% CER) is consistent with "
             "this explanation. Because division and min–max rescaling were not ablated separately, "
             "gains reflect the full normalization pipeline rather than division alone. Direct "
-            "grayscale failure aligns with the Tesseract User Manual stating that Otsu "
-            "(`thresholding_method = 0`) is the default internal binarizer (Tesseract OCR "
-            "Contributors, n.d.), though internal "
+            "grayscale failure aligns with the Tesseract User Manual stating that Otsu is the "
+            "default internal binarizer (Tesseract OCR Contributors, n.d.), though internal "
             "intermediate masks were not exported."
         )
         b.body_p(
@@ -756,9 +768,8 @@ def build_docx():
         )
         b.list_item(
             "Only dictionary-disabled Tesseract 5.4.0 was evaluated; other OCR engines or "
-            "dictionary-assisted pipelines may behave differently. Tesseract 5's built-in adaptive "
-            "thresholding options (`thresholding_method = 1` [LeptonicaOtsu] and `2` [Sauvola]) "
-            "were not tested; the direct grayscale condition represents the default Otsu setting.",
+            "dictionary-assisted pipelines may behave differently. The direct grayscale condition "
+            "represents the default internal binarization setting.",
             label="• Single OCR engine:",
         )
         b.list_item(
@@ -770,13 +781,14 @@ def build_docx():
             "Parameters *σ* = 100 and *r* = 20 were selected on development pages (S01–S02) using "
             "mean ROI pixel F1 against an automatically generated balanced-light reference mask "
             "rather than direct OCR CER (*σ* ∈ {25, 35, 45, 60, 80, 100, 130}; "
-            "*r* ∈ {15, 20, 25, 30, 40, 50}); alternative settings may shift results on tight "
-            "pages (e.g., S04, S07).",
+            "*r* ∈ {15, 20, 25, 30, 40, 50}). The reference masks were generated automatically; "
+            "therefore F1 is a proxy metric and does not directly measure true error boundaries.",
             label="• Hyperparameter tuning:",
         )
         b.list_item(
-            "Local adaptive thresholding (local mean, Sauvola), runtime benchmarks, and deep learning "
-            "models lie outside the scope of this study.",
+            "Local mean and Sauvola were reported only as descriptive secondary comparisons under "
+            "shadow, without superiority tests; runtime benchmarks and deep learning models lie "
+            "outside the scope of this study.",
             label="• Excluded methods:",
         )
         b.list_item(

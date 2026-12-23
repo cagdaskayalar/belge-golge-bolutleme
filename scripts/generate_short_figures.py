@@ -1,11 +1,11 @@
 """
 Generates 3 publication-grade 300-DPI figures for the short-version manuscript
-in BOTH Turkish (figures_kisa/) and English (scratch/kisa_figs_en/).
+in BOTH Turkish (figures_kisa/) and English (figures_kisa_en/).
 
 Figures:
   1. S03 sample photos under 3 lighting setups + simplified 4-step reference-free pipeline
   2. Page-level paired CER plot (S03-S10, Soft & Sharp shadow, symlog y-axis, Okabe-Ito palette)
-  3. Qualitative S03 sharp-shadow example: 1D intensity profiles (raw T=142 vs normalized T=109)
+  3. Qualitative S03 sharp-shadow example: 1D intensity profiles (raw T=143 vs normalized T=109)
      + visual text-crop panels (Grayscale, Otsu, Gaussian IC + Otsu) with single-image CER
 """
 
@@ -25,10 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "images"
 DATA_DIR = ROOT / "data"
 TR_DIR = ROOT / "figures_kisa"
-EN_DIR = Path(
-    r"C:\Users\Cagdas\.gemini\antigravity\brain\e5493fdb-9743-4f6f-8545-f0d9d8141a5a"
-    r"\scratch\kisa_figs_en"
-)
+EN_DIR = ROOT / "figures_kisa_en"
 TR_DIR.mkdir(parents=True, exist_ok=True)
 EN_DIR.mkdir(parents=True, exist_ok=True)
 

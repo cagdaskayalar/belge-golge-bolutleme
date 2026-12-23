@@ -1866,11 +1866,15 @@
         <group delimiter=" ">
           <choose>
             <if match="none" variable="issued status">
-              <text term="retrieved" text-case="capitalize-first"/>
-              <group delimiter=", ">
-                <date form="text" variable="accessed"/>
-                <text term="from"/>
-              </group>
+              <choose>
+                <if variable="accessed">
+                  <text term="retrieved" text-case="capitalize-first"/>
+                  <group delimiter=", ">
+                    <date form="text" variable="accessed"/>
+                    <text term="from"/>
+                  </group>
+                </if>
+              </choose>
             </if>
           </choose>
           <text variable="URL"/>
